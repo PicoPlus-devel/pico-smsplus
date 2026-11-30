@@ -9,6 +9,16 @@
 
 For board-by-board wiring, supported display modes and more refer to the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). The set of supported boards and their pinouts is identical between the two projects.
 
+# Next release
+
+## What's new
+
+- **Picture size.** On boards with HSTX video, the picture can now be shown larger. Game Gear games: 3x, with the border still around it, or Fit, which fills the height of the screen. Master System and SG-1000 games: Fit, which fills the whole screen. Choose it under Game Gear size and Master System size in the settings menu, or press SELECT + Button1 or SELECT + Button2 during a game. Other boards are unchanged.
+
+## Fixes
+
+- **Master System games in the 224-line mode**, such as Micro Machines, now show the whole picture, centred, on RP2350 boards. Before, 12 lines were cut off and the picture sat too low.
+
 # v0.34_bl
 
 This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) only, and is included in its SD-card archive. It has no release of its own: without pico-bootLoader, keep using v0.34.

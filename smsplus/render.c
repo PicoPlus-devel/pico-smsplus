@@ -309,6 +309,10 @@ extern void sms_render_line(int line, const uint8_t *buffer);
    the DVI driver takes one line per call. */
 static int frame_vstart, frame_vend, frame_shift;
 
+#if PICO_RP2350
+int render_full_224 = 0;
+#endif
+
 /* Draw a line of the display */
 void in_ram(render_line)(int line)
 {
@@ -316,11 +320,13 @@ void in_ram(render_line)(int line)
     {
         if (IS_224_MODE)
         {
-            /* main.cpp shows 212 lines, so a 224-line Master System picture
-               loses 6 at the top and 6 at the bottom. The Game Gear screen shows
+            /* With line-buffer video main.cpp shows 212 lines, so a 224-line
+               Master System picture loses 6 at the top and 6 at the bottom.
+               With a framebuffer (render_full_224) it shows all 224, centred:
+               16 rows higher than a 192-line picture. The Game Gear screen shows
                the same window of the TV picture as in the 192-line mode, which
                starts at active line 40 instead of 24. */
-            frame_shift = IS_GG ? 16 : 6;
+            frame_shift = (IS_GG || render_full_224) ? 16 : 6;
             frame_vstart = IS_GG ? vp_vstart + 16 : 0;
             frame_vend = IS_GG ? vp_vend + 16 : 224;
         }

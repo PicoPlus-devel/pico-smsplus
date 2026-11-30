@@ -370,6 +370,7 @@ Gamepad buttons:
 - START + Button2 : Toggle framerate display
 - START + DOWN : (quick) Save state. (slot 5)
 - START + UP : (quick) Load state. (slot 5)
+- **Boards with HSTX video only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu.
 - **Pimoroni Pico DV Demo Base and Murmulator M1 only**: SELECT + LEFT: Switch audio output to the speakers connected to the line-out jack. The speaker setting will be remembered when the emulator is restarted.
 - **Fruit Jam Only** 
   - Plugging in headphones mutes the built-in speaker; unplugging them turns it back on.
