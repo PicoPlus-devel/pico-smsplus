@@ -153,6 +153,24 @@ target_compile_definitions(${projectname} PUBLIC
     #PICO_DEBUG_MALLOC=1
 )
 
+# Picture size on HSTX boards: the HSTX scan-out magnifies the picture where it
+# already is in the framebuffer (hstx_setZoom in
+# pico_shared/drivers/pico_hdmi/hstx_zoom.h), so no buffer is added. Game Gear
+# 160x144: Normal, 3x or Fit (10/3). Master System and SG-1000 256x192:
+# Normal or Fit, 2.5x on the whole screen, which HSTX_ZOOM_WITH_5_2 builds in;
+# in the 224-line mode 15/7 (548x480), which HSTX_ZOOM_WITH_15_7 builds in.
+# PicoDVI cannot scale like this without a new TMDS table, so HSTX only; this
+# mirrors the HSTX macro in FrensHelpers.h.
+if (NOT PICO_PLATFORM STREQUAL "rp2040"
+    AND GPIOHSTXD0 AND GPIOHSTXD1 AND GPIOHSTXD2 AND GPIOHSTXCK)
+    message(STATUS "HSTX build: picture size (zoom) Normal / 3x / Fit.")
+    target_compile_definitions(${projectname} PUBLIC
+        HSTX_ZOOM=1
+        HSTX_ZOOM_WITH_5_2=1
+        HSTX_ZOOM_WITH_15_7=1
+    )
+endif()
+
 # ---------------------------------------------------------------------------
 # USB drive mode: the "USB drive mode" entry in the settings menu shows the SD
 # card on a PC as a mass storage device. The device stack is started when that

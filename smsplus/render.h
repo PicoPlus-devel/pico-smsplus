@@ -9,6 +9,16 @@
 #define BACKDROP_COLOR      (0x10 | (vdp.reg[7] & 0x0F))
 
 
+/* Set by main.cpp where the display has a framebuffer: all 224 lines of a
+   Master System picture in the 224-line mode are then shown, centred (rows
+   8..231). Without one, line-buffer video keeps a top margin of 24 rows and
+   shows 212 of them. RP2040: line-buffer video only. */
+#if PICO_RP2350
+extern int render_full_224;
+#else
+#define render_full_224 0
+#endif
+
 /* Function prototypes */
 void render_init(void);
 

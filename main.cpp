@@ -120,9 +120,184 @@ const uint8_t g_available_screen_modes_sms[] = {
 
 #define FPSSTART (((MARGINTOP + 7) / 8) * 8)
 #define FPSEND ((FPSSTART) + 8)
+#define FPSLEFTMARGIN 40
+#define PICTURE_X 32 // sms_render_line() puts a line at this column, a Game Gear line 48 further
+
+#if HSTX && HSTX_ZOOM
+// ---------------------------------------------------------------------------
+// Picture size (HSTX boards only).
+//
+// The HSTX scan-out magnifies the picture where it already is in the
+// framebuffer (hstx_setZoom, pico_shared/drivers/pico_hdmi/hstx_zoom.h), so no
+// buffer is added and the drawing code stays as it is.
+//   Game Gear, 160x144:     Normal, 3x (480x432, every pixel on 3x3, with the
+//                           bezel around it) or Fit (534x480, the full height)
+//   Master System, SG-1000: Normal or Fit (256x192 at 2.5x: the whole screen;
+//                           a 224-line picture at 15/7, 548x480)
+// The zoom is off while a menu is shown, as the menus draw at the normal layout.
+//
+// Two rows of the settings menu (menuSetEmulatorOptions) and SELECT + Button1 /
+// Button2 change it; the hotkeys change the size of the system that is running.
+// The sizes are kept in a file of their own as "name=value" lines, so the
+// shared settings file stays as it is. Like the other hotkeys, SELECT +
+// Button1/2 do not write to the card at once: the sizes are saved when the
+// settings menu opens and when the game ends.
+// ---------------------------------------------------------------------------
+#define SMS_SETTINGS_FILE "/settings_SMSx.dat"
+#define COUNT_OF(a) ((int)(sizeof(a) / sizeof((a)[0])))
+static const char *const ggZoomNames[] = {"Normal", "3x", "Fit"};
+static const int ggZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_3X, HSTX_ZOOM_10_3};
+static const char *const smsZoomNames[] = {"Normal", "Fit"};
+static const int smsZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_5_2};
+static int ggZoom = 0, smsZoom = 0;           // indexes into the tables above
+static int ggZoomSaved = 0, smsZoomSaved = 0; // what the file holds
+static bool zoomOn = false;                   // the game is shown, not a menu
+static bool zoom224 = false;                  // the window set for the 224-line mode
+// With a Game Gear picture magnified the frame rate moves into the bezel left
+// of it (Fit leaves columns 0..25 of the framebuffer visible). A Master System
+// picture fills the screen when magnified, so there it stays in the picture.
+#define FPSLEFTMARGIN_ZOOMED 8
+static int fpsLeftMargin = FPSLEFTMARGIN;
+
+static void sms_settings_save()
+{
+    if (ggZoom == ggZoomSaved && smsZoom == smsZoomSaved)
+    {
+        return;
+    }
+    char text[48];
+    int n = snprintf(text, sizeof(text), "gg_zoom=%d\nsms_zoom=%d\n", ggZoom, smsZoom);
+    FIL fil;
+    UINT bw;
+    if (f_open(&fil, SMS_SETTINGS_FILE, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
+    {
+        if (f_write(&fil, text, n, &bw) == FR_OK && bw == (UINT)n)
+        {
+            ggZoomSaved = ggZoom;
+            smsZoomSaved = smsZoom;
+        }
+        f_close(&fil);
+    }
+}
+
+// "key=<digit>" at the start of line, below `count`: the digit, else -1
+static int settingDigit(const char *line, const char *key, int count)
+{
+    const size_t k = strlen(key);
+    if (strncmp(line, key, k) != 0 || line[k] < '0' || line[k] >= '0' + count)
+    {
+        return -1;
+    }
+    return (line[k + 1] == 0 || line[k + 1] == '\r' || line[k + 1] == '\n') ? line[k] - '0' : -1;
+}
+
+static void sms_settings_load()
+{
+    FIL fil;
+    char text[128];
+    UINT n = 0;
+    if (f_open(&fil, SMS_SETTINGS_FILE, FA_READ) != FR_OK)
+    {
+        return;
+    }
+    f_read(&fil, text, sizeof(text) - 1, &n);
+    f_close(&fil);
+    text[n] = 0;
+    // By hand rather than with sscanf, which would pull in newlib's scanf and
+    // locale: about 20 KB of flash and 364 bytes of SRAM for two digits.
+    for (char *line = text; *line;)
+    {
+        int v;
+        if ((v = settingDigit(line, "gg_zoom=", COUNT_OF(ggZoomModes))) >= 0)
+        {
+            ggZoom = v;
+        }
+        else if ((v = settingDigit(line, "sms_zoom=", COUNT_OF(smsZoomModes))) >= 0)
+        {
+            smsZoom = v;
+        }
+        line += strcspn(line, "\n"); // to the next line
+        if (*line)
+        {
+            line++;
+        }
+    }
+    ggZoomSaved = ggZoom;
+    smsZoomSaved = smsZoom;
+}
+
+// The picture of the running game magnified as chosen (on), or at the normal
+// layout (off: a menu). A Master System game in the 224-line mode has all 224
+// lines from row 8 (render_full_224, render.c); Fit shows them at 15/7 instead
+// of 2.5x, 548x480, so none is cut off.
+static void applyZoom(bool on)
+{
+    const bool gg = cartType == TYPE_GG;
+    const char *name = gg ? ggZoomNames[ggZoom] : smsZoomNames[smsZoom];
+    int mode = !on ? HSTX_ZOOM_OFF : gg ? ggZoomModes[ggZoom] : smsZoomModes[smsZoom];
+    zoom224 = !gg && IS_224_MODE;
+    if (zoom224 && mode != HSTX_ZOOM_OFF)
+    {
+        mode = HSTX_ZOOM_15_7;
+    }
+    const bool fits = gg        ? hstx_setZoom(mode, PICTURE_X + 48, MARGINTOP + 24, 160, 144)
+                      : zoom224 ? hstx_setZoom(mode, PICTURE_X, MARGINTOP - 16, 256, 224)
+                                : hstx_setZoom(mode, PICTURE_X, MARGINTOP, 256, 192);
+    if (!fits)
+    {
+        printf("%s size %s does not fit, shown as Normal\n", gg ? "Game Gear" : "Master System", name);
+        mode = HSTX_ZOOM_OFF;
+    }
+    else if (on)
+    {
+        printf("%s size: %s%s\n", gg ? "Game Gear" : "Master System", name, zoom224 ? " (224 lines)" : "");
+    }
+    else
+    {
+        printf("Picture size: Normal for the menu (%s kept)\n", name);
+    }
+    zoomOn = on;
+    fpsLeftMargin = gg && mode != HSTX_ZOOM_OFF ? FPSLEFTMARGIN_ZOOMED : FPSLEFTMARGIN;
+}
+
+static int opt_gg_zoom_get(void)
+{
+    return ggZoom;
+}
+
+// SAVE in the settings menu. A running game picks it up when the menu closes.
+static void opt_gg_zoom_set(int choice)
+{
+    ggZoom = choice;
+    sms_settings_save();
+}
+
+static int opt_sms_zoom_get(void)
+{
+    return smsZoom;
+}
+
+static void opt_sms_zoom_set(int choice)
+{
+    smsZoom = choice;
+    sms_settings_save();
+}
+
+static const MenuEmulatorOption zoomOptions[] = {
+    {"Game Gear size", "Normal, 3x or Fit (Select+B1/B2)", COUNT_OF(ggZoomModes), ggZoomNames, 0, opt_gg_zoom_get,
+     opt_gg_zoom_set},
+    {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames, 0,
+     opt_sms_zoom_get, opt_sms_zoom_set},
+};
+#else
+static constexpr int fpsLeftMargin = FPSLEFTMARGIN;
+#endif
 
 static bool reset = false;
 static bool resetGame = false;
+#if PICO_RP2350
+static bool shown224 = false; // the last frame was a whole 224-line picture (render_full_224)
+#endif
 
 #if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
 // Cached Wii pad state updated once per frame in ProcessAfterFrameIsRendered()
@@ -444,9 +619,18 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
 #endif
     // Adjust line number to center the emulator display
     line += MARGINTOP;
-    // Only render lines that are visible on the screen, keeping into account top and bottom margins
+    // Only render lines that are visible on the screen, keeping into account top and bottom margins.
+    // A framebuffer has no margins: every row, so a 224-line picture fits whole (render_full_224).
+#if HSTX
+    if (line < 0 || line >= 240)
+        return;
+#elif FRAMEBUFFERISPOSSIBLE
+    if (Frens::isFrameBufferUsed() ? (line < 0 || line >= 240) : (line < MARGINTOP || line >= 240 - MARGINBOTTOM))
+        return;
+#else
     if (line < MARGINTOP || line >= 240 - MARGINBOTTOM)
         return;
+#endif
     uint16_t *sbuffer;
     uint16_t *currentLineBuf = nullptr;
 #if !HSTX
@@ -501,7 +685,7 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
     // Display frame rate
     if (settings.flags.displayFrameRate && line >= FPSSTART && line < FPSEND)
     {
-        WORD *fpsBuffer = currentLineBuf + 40;
+        WORD *fpsBuffer = currentLineBuf + fpsLeftMargin;
         int rowInChar = line % 8;
         for (auto i = 0; i < 2; i++)
         {
@@ -734,6 +918,10 @@ static inline int ProcessAfterFrameIsRendered()
     if (showSettings)
     {
         showSettings = false;
+#if HSTX && HSTX_ZOOM
+        applyZoom(false);    // the menu draws at the normal layout
+        sms_settings_save(); // a size chosen with SELECT + Button1/2
+#endif
         int rval = showSettingsMenu(true);
         if (rval == 3)
         {
@@ -754,6 +942,12 @@ static inline int ProcessAfterFrameIsRendered()
             reset = resetGame = true;
         }
         loadoverlay();
+#if HSTX && HSTX_ZOOM
+        if (!reset && !loadSaveStateMenu)
+        {
+            applyZoom(true); // back in the game, at the size chosen in the menu
+        }
+#endif
     }
     if (loadSaveStateMenu)
     {
@@ -773,15 +967,44 @@ static inline int ProcessAfterFrameIsRendered()
 
             char msg[24];
             snprintf(msg, sizeof(msg), "CRC %08X", Frens::getCrcOfLoadedRom());
+#if HSTX && HSTX_ZOOM
+            if (zoomOn)
+            {
+                applyZoom(false); // the save state screen draws at the normal layout
+            }
+#endif
             if (showSaveStateMenu(Emulator_SaveState, Emulator_LoadState, msg, quickSaveAction) == false)
             {
                 reset = true;
             };
             loadSaveStateMenu = false;
              loadoverlay();
+#if HSTX && HSTX_ZOOM
+            if (!reset)
+            {
+                applyZoom(true);
+            }
+#endif
         }
-       
+
     }
+#if PICO_RP2350
+    // A Master System game left the 224-line mode. With render_full_224 its
+    // picture covered rows 8..231, so bring back the bezel around the 192 lines.
+    const bool is224 = render_full_224 && cartType != TYPE_GG && IS_224_MODE;
+    if (shown224 && !is224)
+    {
+        loadoverlay();
+    }
+    shown224 = is224;
+#endif
+#if HSTX && HSTX_ZOOM
+    // A Master System game switched to or from the 224-line mode: move the window
+    if (zoomOn && cartType != TYPE_GG && smsZoomModes[smsZoom] != HSTX_ZOOM_OFF && IS_224_MODE != zoom224)
+    {
+        applyZoom(true);
+    }
+#endif
     return count;
 }
 
@@ -939,6 +1162,21 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                 Frens::toggleScanLines();
 #endif
             }
+#if HSTX && HSTX_ZOOM
+            else if (pushed & (INPUT_BUTTON1 | INPUT_BUTTON2))
+            {
+                // Picture size of the running system: Button1 the next, Button2 the previous
+                const bool gg = cartType == TYPE_GG;
+                int &choice = gg ? ggZoom : smsZoom;
+                const int count = gg ? COUNT_OF(ggZoomModes) : COUNT_OF(smsZoomModes);
+                choice = (choice + ((pushed & INPUT_BUTTON1) ? 1 : count - 1)) % count;
+                applyZoom(true);
+                if (gg && settings.flags.displayFrameRate)
+                {
+                    loadoverlay(); // wipe the frame rate digits at their old position
+                }
+            }
+#endif
 #if ENABLE_VU_METER
             else if (pushed & INPUT_RIGHT)
             {
@@ -1037,6 +1275,12 @@ void in_ram(process)(void)
     //     printf("Offset between old and new pwdPad1: %ld bytes\n",offset);
     // }
     // OLD_Pad1 = &pdwPad1;
+#if PICO_RP2350
+    shown224 = false;
+#endif
+#if HSTX && HSTX_ZOOM
+    applyZoom(true);
+#endif
     while (reset == false)
     {
         processinput(&pdwPad1, &pdwPad2, &pdwSystem, false, nullptr);
@@ -1060,6 +1304,10 @@ void in_ram(process)(void)
         }
         ProcessAfterFrameIsRendered();
     }
+#if HSTX && HSTX_ZOOM
+    applyZoom(false);    // the rom browser draws at the normal layout
+    sms_settings_save(); // a size chosen with SELECT + Button1/2
+#endif
 }
 
 static char selectedRom[FF_MAX_LFN];
@@ -1104,6 +1352,9 @@ int main()
     //     - When using framebuffer, AUDIOBUFFERSIZE must be increased to 1024
     //     - Top and bottom margins are reset to zero
     isFatalError = !Frens::initAll(selectedRom, CPUFreqKHz, MARGINTOP, MARGINBOTTOM, AUDIOBUFFERSIZE, false, true);
+#if PICO_RP2350
+    render_full_224 = Frens::isFrameBufferUsed(); // a 224-line picture fits whole (render.h)
+#endif
 #if HSTX
     // YM2413 FM needs the max clock, which the menu switches to by writing FlashParams.
     // The settings can still say FM is on while the board runs at the normal clock: after
@@ -1131,6 +1382,10 @@ int main()
     bool showSplash = true;
     g_settings_visibility = g_settings_visibility_sms;
     g_available_screen_modes = g_available_screen_modes_sms;
+#if HSTX && HSTX_ZOOM
+    sms_settings_load();
+    menuSetEmulatorOptions(zoomOptions, COUNT_OF(zoomOptions));
+#endif
     while (true)
     {
         #if 1
