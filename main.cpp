@@ -75,7 +75,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]                = 1,
     [MOPT_FONT_BACK_COLOR]           = 1,
     [MOPT_FRUITJAM_VUMETER]          = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8),
+    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8 || HW_CONFIG == 19),
     [MOPT_DMG_PALETTE]               = 0,  // Game Boy only
     [MOPT_BORDER_MODE]               = 0,  // Game Boy only
     [MOPT_RAPID_FIRE_ON_A]           = 0,
@@ -125,11 +125,12 @@ const uint8_t g_available_screen_modes_sms[] = {
 
 #if HSTX && HSTX_ZOOM
 // ---------------------------------------------------------------------------
-// Picture size (HSTX boards only).
+// Picture size (HSTX boards, and the LCD of HW_CONFIG 19).
 //
 // The HSTX scan-out magnifies the picture where it already is in the
 // framebuffer (hstx_setZoom, pico_shared/drivers/pico_hdmi/hstx_zoom.h), so no
-// buffer is added and the drawing code stays as it is.
+// buffer is added and the drawing code stays as it is. The LCD back-end shows
+// the same window at half these sizes, without the bezel around it.
 //   Game Gear, 160x144:     Normal, 3x (480x432, every pixel on 3x3, with the
 //                           bezel around it) or Fit (534x480, the full height)
 //   Master System, SG-1000: Normal or Fit (256x192 at 2.5x: the whole screen;
@@ -158,6 +159,9 @@ static bool zoom224 = false;                  // the window set for the 224-line
 // picture fills the screen when magnified, so there it stays in the picture.
 #define FPSLEFTMARGIN_ZOOMED 8
 static int fpsLeftMargin = FPSLEFTMARGIN;
+// The LCD (FRENS_LCD) shows only the magnified picture, without the bezel, so there a magnified
+// Game Gear picture gets the frame rate in its top left corner.
+static int fpsTop = FPSSTART;
 
 static void sms_settings_save()
 {
@@ -257,7 +261,13 @@ static void applyZoom(bool on)
         printf("Picture size: Normal for the menu (%s kept)\n", name);
     }
     zoomOn = on;
+#if FRENS_LCD
+    const bool fpsInPicture = gg && mode != HSTX_ZOOM_OFF;
+    fpsTop = fpsInPicture ? MARGINTOP + 24 : FPSSTART;
+    fpsLeftMargin = fpsInPicture ? PICTURE_X + 48 + 8 : FPSLEFTMARGIN;
+#else
     fpsLeftMargin = gg && mode != HSTX_ZOOM_OFF ? FPSLEFTMARGIN_ZOOMED : FPSLEFTMARGIN;
+#endif
 }
 
 static int opt_gg_zoom_get(void)
@@ -291,6 +301,7 @@ static const MenuEmulatorOption zoomOptions[] = {
 };
 #else
 static constexpr int fpsLeftMargin = FPSLEFTMARGIN;
+static constexpr int fpsTop = FPSSTART;
 #endif
 
 static bool reset = false;
@@ -683,10 +694,10 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
 #endif
 #endif
     // Display frame rate
-    if (settings.flags.displayFrameRate && line >= FPSSTART && line < FPSEND)
+    if (settings.flags.displayFrameRate && line >= fpsTop && line < fpsTop + 8)
     {
         WORD *fpsBuffer = currentLineBuf + fpsLeftMargin;
-        int rowInChar = line % 8;
+        int rowInChar = line - fpsTop;
         for (auto i = 0; i < 2; i++)
         {
             char firstFpsDigit = fpsString[i];
@@ -1141,9 +1152,11 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                     printf("Using DVIAudio\n");
                 }
 
-#else
+#elif !FRENS_LCD
                 settings.flags.useExtAudio = 0;
 #endif
+                // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI audio to
+                // switch to.
                 //FrensSettings::savesettings();
             }
             else if (pushed & INPUT_UP)
@@ -1217,14 +1230,14 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             }
             else if (pushed & INPUT_LEFT)
             {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                 settings.fruitjamVolumeLevel = std::max(-63, settings.fruitjamVolumeLevel - 1);
                 EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
             }
             else if (pushed & INPUT_RIGHT)
             {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                 settings.fruitjamVolumeLevel = std::min(23, settings.fruitjamVolumeLevel + 1);
                 EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif

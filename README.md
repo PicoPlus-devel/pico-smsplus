@@ -15,6 +15,8 @@ Battery backed saves stored on SD for games that support this.
 
 The SD card can be shown on a computer as a USB drive from the settings menu, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode).
 
+On the Adafruit Fruit Jam, the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) display can be used instead of a monitor.
+
 See the [releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page for the supported RP2040/RP2350 boards.
 
 ***
@@ -83,6 +85,7 @@ The setting is only present on **HSTX-based RP2350 configurations**, which is wh
 | Breadboard or [PicoNES PCB](#picones-pcb) with a Pico 2 / Pico 2 W / Pimoroni Pico Plus 2 | `picosmsPlus_AdafruitDVISD_pico2_arm.uf2`, `picosmsPlus_AdafruitDVISD_pico2_w_arm.uf2` |
 | Adafruit Metro RP2350 | `picosmsPlus_AdafruitMetroRP2350_arm.uf2` |
 | Adafruit Fruit Jam | `picosmsPlus_AdafruitFruitJam_arm_piousb.uf2` |
+| Adafruit Fruit Jam with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) | `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` |
 | Murmulator M2 | `picosmsPlus_MurmulatorM2_arm.uf2` |
 | Olimex RP2040-PICO-PC with a Pico 2 | `picosmsPlus_OlimexPicoPC_arm.uf2` |
 | Pico Computer 3 | `picosmsPlus_PicoComputer3_arm.uf2` |
@@ -121,7 +124,7 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 ## Other RP2350 based boards
 
 
-- [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
+- [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), also with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. See [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - [Adafruit Metro RP2350](https://www.adafruit.com/product/6003) or [Adafruit Metro RP2350 with PSRAM](https://www.adafruit.com/product/6267)
 - [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107)
   Use the breadboard config, the Pimoroni Pico DV Demo base, or the [PicoNES PCB](#picones-pcb) v2.6 or v2.8 — these designs have through-holes, so the board can be plugged in on male headers instead of lying flat against the PCB, which the SP/CE connector on its back prevents.
@@ -131,6 +134,15 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 - [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Raspberry Pi Pico 2. Sound plays through HDMI and the audio jack at the same time, and a NES or SNES controller can be connected to the UEXT connector. See [Olimex RP2040-PICO-PC](https://github.com/PicoPlus-devel/pico-infonesPlus#olimex-rp2040-pico-pc). There is no Pico 2 W binary.
 - [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3). The PSRAM on the board is used instead of flash to load the roms from SD. Up to two NES or SNES controllers and a Wii Classic controller can be connected to the I/O header. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3). Support for this board is new, and its pin assignment may still change.
 - [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), designed by Liu Szuping ([szuping](https://github.com/szuping)), with HDMI, an audio jack, NES and SNES controller ports and a socket for an ESP32 module running [BlueRetro](https://github.com/darthcloud/blueretro) for Bluetooth controllers. Sound plays through HDMI, or through the audio jack with *External Audio* in the settings menu. PSRAM is optional and has to be soldered onto the RP2350-PiZero. The PCB design is not yet available.
+
+## Fruit Jam Touch Deck
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- The picture is shown at its original size. **Game Gear size** and **Master System size** enlarge it as on HDMI, scaled to the smaller display: Game Gear **3x** shows the game at 1.5 times its size and **Fit** at the full height of the display, and Master System **Fit** fills the whole display. An enlarged Game Gear game is shown without the border around it, and the frame rate is then shown in the top left corner of the game picture.
+- Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
 
 
 ***
@@ -356,6 +368,8 @@ Behaviour depends on where controllers are connected on your board.
 | Controllers on the console's own USB port | That port is the one connected to the computer, so a USB controller cannot be used while the card is mounted. Press Button1 on a controller in the NES controller port, or eject the drive on the computer. The console restarts afterwards. |
 | RP2040 boards | As above, and the screen is switched off for as long as the card is mounted. These boards cannot drive the video output while the computer is reading the card. The menu explains this first and lets you go back without mounting anything. |
 
+On the Fruit Jam with the [Touch Deck](#fruit-jam-touch-deck) (HW_CONFIG 19), the USB-C port is also the serial port for log messages. Entering and leaving USB drive mode disconnects and reconnects the port for about a second, as the drive is added to it and removed again.
+
 > [!CAUTION]
 > Eject the drive on the computer rather than pressing Button1. Ejecting makes the computer write out anything it still had cached, and the console leaves USB drive mode on its own once it has. Pressing Button1 while the computer still has the drive open can leave files on the card incomplete.
 
@@ -366,11 +380,11 @@ Gamepad buttons:
   - Reset the game
   - Manage save states.
   - Adjust settings and resume your game.
-- SELECT + UP/SELECT + DOWN: switches screen modes. On the HSTX boards listed under [YM2413 FM sound](#ym2413-fm-sound) this toggles scanlines instead.
+- SELECT + UP/SELECT + DOWN: switches screen modes. On the HSTX boards listed under [YM2413 FM sound](#ym2413-fm-sound) this toggles scanlines instead. Not on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck), which has no scanlines.
 - START + Button2 : Toggle framerate display
 - START + DOWN : (quick) Save state. (slot 5)
 - START + UP : (quick) Load state. (slot 5)
-- **Boards with HSTX video only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu.
+- **Boards with HSTX video and the Fruit Jam Touch Deck only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu. On the Touch Deck the sizes are scaled to its smaller display, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **Pimoroni Pico DV Demo Base and Murmulator M1 only**: SELECT + LEFT: Switch audio output to the speakers connected to the line-out jack. The speaker setting will be remembered when the emulator is restarted.
 - **Fruit Jam Only** 
   - Plugging in headphones mutes the built-in speaker; unplugging them turns it back on.
