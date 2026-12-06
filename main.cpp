@@ -150,8 +150,18 @@ static const char *const ggZoomNames[] = {"Normal", "3x", "Fit"};
 static const int ggZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_3X, HSTX_ZOOM_10_3};
 static const char *const smsZoomNames[] = {"Normal", "Fit"};
 static const int smsZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_5_2};
-static int ggZoom = 0, smsZoom = 0;           // indexes into the tables above
-static int ggZoomSaved = 0, smsZoomSaved = 0; // what the file holds
+// Without a file, and what DEFAULT in the settings menu selects: Normal on HDMI, Fit on the
+// Touch Deck's small LCD (FRENS_LCD), where only Fit gives the picture the whole screen height.
+#if FRENS_LCD
+#define GG_ZOOM_DEFAULT 2  // Fit
+#define SMS_ZOOM_DEFAULT 1 // Fit
+#else
+#define GG_ZOOM_DEFAULT 0  // Normal
+#define SMS_ZOOM_DEFAULT 0 // Normal
+#endif
+// indexes into the tables above, and what the file holds
+static int ggZoom = GG_ZOOM_DEFAULT, smsZoom = SMS_ZOOM_DEFAULT;
+static int ggZoomSaved = GG_ZOOM_DEFAULT, smsZoomSaved = SMS_ZOOM_DEFAULT;
 static bool zoomOn = false;                   // the game is shown, not a menu
 static bool zoom224 = false;                  // the window set for the 224-line mode
 // With a Game Gear picture magnified the frame rate moves into the bezel left
@@ -294,10 +304,10 @@ static void opt_sms_zoom_set(int choice)
 }
 
 static const MenuEmulatorOption zoomOptions[] = {
-    {"Game Gear size", "Normal, 3x or Fit (Select+B1/B2)", COUNT_OF(ggZoomModes), ggZoomNames, 0, opt_gg_zoom_get,
-     opt_gg_zoom_set},
-    {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames, 0,
-     opt_sms_zoom_get, opt_sms_zoom_set},
+    {"Game Gear size", "Normal, 3x or Fit (Select+B1/B2)", COUNT_OF(ggZoomModes), ggZoomNames, GG_ZOOM_DEFAULT,
+     opt_gg_zoom_get, opt_gg_zoom_set},
+    {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames,
+     SMS_ZOOM_DEFAULT, opt_sms_zoom_get, opt_sms_zoom_set},
 };
 #else
 static constexpr int fpsLeftMargin = FPSLEFTMARGIN;
