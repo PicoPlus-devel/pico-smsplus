@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> **v0.35** adds a larger picture on boards with HSTX video, and shows Master System games in the 224-line mode whole and centred on RP2350 boards.
+> **v0.35.1** fixes red lines that could flicker on the screen on boards with a Raspberry Pi Pico (RP2040).
 
 # General Info
 
@@ -15,6 +15,12 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 
 - **Adafruit Fruit Jam Touch Deck.** The emulator now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. Game Gear size and Master System size work on the display as well, and games start at the Fit size. Sound comes from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-smsplus#fruit-jam-touch-deck).
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+
+# v0.35.1 Release notes
+
+## Fixes
+
+- **Boards with a Raspberry Pi Pico (RP2040):** red lines could flicker on the screen in some games, such as Sonic the Hedgehog.
 
 # v0.35 Release notes
 
