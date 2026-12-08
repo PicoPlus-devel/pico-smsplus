@@ -381,60 +381,26 @@ static inline void psg_postprocess(short raw_l, short raw_r,
     *out_r = (short)yr;
 }
 
-#if !HSTX
-#define DVILOGDROPPEDSAMPLES 0
-static void inline processaudioPerFrameDVI()
+// A frame of sound to the display: HDMI, or the PicoDVI ring (the rest of the frame is dropped
+// when that is full).
+static void inline processaudioPerFrameDisplay()
 {
-    auto &ring = dvi_->getAudioRingBuffer();
-    int totalSamples = snd.bufsize;
-    int written = 0;
-
-    while (written < totalSamples)
+    int i = 0;
+    Frens::Video::audioWrite(snd.bufsize, [&](int &l, int &r) __attribute__((always_inline))
     {
-        int n = std::min<int>(totalSamples - written, ring.getWritableSize());
-        if (n == 0)
-        {
-#if DVILOGDROPPEDSAMPLES
-            static int dropped = 0;
-            dropped += (totalSamples - written);
-            if (dropped % 100 == 0)
-            {
-                printf("DVI audio buffer full, dropping samples! Total dropped: %d\n", dropped);
-            }
-#endif
-            break; // Buffer full, can't write more
-        }
-        auto p = ring.getWritePointer();
-        for (int i = 0; i < n; ++i)
-        {
-            short l = snd.buffer[0][written + i];
-            short r = snd.buffer[1][written + i];
-            short ol, or_;
-            psg_postprocess(l, r, &ol, &or_);
-            *p++ = {ol, or_};
-        }
-        ring.advanceWritePointer(n);
-        written += n;
-    }
-}
-#else // !HSTX
-static void inline processaudioPerFrameHSTX() {
-     for (int i = 0; i < snd.bufsize; i++)
-    {
-        short l = snd.buffer[0][i];
-        short r = snd.buffer[1][i];
         short ol, or_;
-        psg_postprocess(l, r, &ol, &or_);
-        hstx_push_audio_sample(ol, or_);
+        psg_postprocess(snd.buffer[0][i], snd.buffer[1][i], &ol, &or_);
+        ++i;
+        l = ol;
+        r = or_;
 #if ENABLE_VU_METER
-        if (settings.flags.enableVUMeter)
+        if (!FRENS_VIDEO_PICODVI && settings.flags.enableVUMeter) // as before: HDMI only
         {
             addSampleToVUMeter(ol);
         }
 #endif
-    }
+    });
 }
-#endif
 static void inline processaudioPerFrameI2S()
 {
     for (int i = 0; i < snd.bufsize; i++)
@@ -640,68 +606,27 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
 #endif
     // Adjust line number to center the emulator display
     line += MARGINTOP;
-    // Only render lines that are visible on the screen, keeping into account top and bottom margins.
-    // A framebuffer has no margins: every row, so a 224-line picture fits whole (render_full_224).
-#if HSTX
-    if (line < 0 || line >= 240)
+    // Only render lines that are visible on the screen. PicoDVI's line queue leaves a top and
+    // bottom margin; a framebuffer has none, so a 224-line picture fits whole (render_full_224).
+    if (Frens::Video::fbActive() ? (line < 0 || line >= 240) : (line < MARGINTOP || line >= 240 - MARGINBOTTOM))
         return;
-#elif FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed() ? (line < 0 || line >= 240) : (line < MARGINTOP || line >= 240 - MARGINBOTTOM))
-        return;
-#else
-    if (line < MARGINTOP || line >= 240 - MARGINBOTTOM)
-        return;
-#endif
-    uint16_t *sbuffer;
-    uint16_t *currentLineBuf = nullptr;
-#if !HSTX
-    dvi::DVI::LineBuffer *b{};
-#if FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed())
-    {
-        currentLineBuf = &Frens::framebuffer[line * 320];
-        sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
-        if (buffer)
-        {
-            for (int i = screenCropX ; i < BMP_WIDTH - screenCropX; i++)
-            {
-                sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
-            }
-        }
-    }
-    else
-    {
-#endif
-        b = dvi_->getLineBuffer();
-        currentLineBuf = b->data();
-        if (buffer)
-        {
-            uint16_t *sbuffer = b->data() + 32 + (IS_GG ? 48 : 0);
-            for (int i = screenCropX; i < BMP_WIDTH - screenCropX; i++)
-            {
-                sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
-            }
-        }
-        else
-        {
-            sbuffer = b->data() + 32;
-            __builtin_memset(sbuffer, 0, 512);
-        }
-#else
-    currentLineBuf = hstx_getlineFromFramebuffer(line);
-    sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
+    Frens::Video::Line ln;
+    Frens::Video::lineBegin(ln, line);
+    uint16_t *currentLineBuf = ln.px;
     if (buffer)
     {
-        for (int i = screenCropX ; i < BMP_WIDTH - screenCropX; i++)
+        uint16_t *sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
+        for (int i = screenCropX; i < BMP_WIDTH - screenCropX; i++)
         {
             sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
         }
     }
-#endif
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
+#if FRENS_VIDEO_LINE_QUEUE
+    else if (!FRENS_VIDEO_FB_RUNTIME || ln.lb)
+    {
+        // A queued line buffer still holds an old line: clear it. A framebuffer row keeps its picture.
+        __builtin_memset(currentLineBuf + 32, 0, 512);
     }
-#endif
 #endif
     // Display frame rate
     if (settings.flags.displayFrameRate && line >= fpsTop && line < fpsTop + 8)
@@ -727,17 +652,7 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
         }
     }
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-    if (!Frens::isFrameBufferUsed())
-    {
-#endif
-        assert(currentLineBuffer_);
-        dvi_->setLineBuffer(line, b);
-#if FRAMEBUFFERISPOSSIBLE
-    }
-#endif
-#endif
+    Frens::Video::lineEnd(ln, line);
     return;
 }
 
@@ -900,12 +815,7 @@ static inline int ProcessAfterFrameIsRendered()
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     auto onOff = hw_divider_s32_quotient_inlined(count, 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
@@ -1319,11 +1229,7 @@ void in_ram(process)(void)
         } else
 #endif
         {
-#if !HSTX
-            processaudioPerFrameDVI();
-#else
-            processaudioPerFrameHSTX();
-#endif
+            processaudioPerFrameDisplay();
         }
         ProcessAfterFrameIsRendered();
     }
