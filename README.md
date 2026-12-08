@@ -137,6 +137,8 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 
 ## Fruit Jam Touch Deck
 
+<img src="assets/TouchDeck.jpg" width="400" alt="The Fruit Jam Touch Deck 2.8-inch display (Rev A) on a Fruit Jam">
+
 The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
 
 - Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. An enlarged Game Gear game is shown without the border around it, and the frame rate is then shown in the top left corner of the game picture.
