@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> **v0.35** adds a larger picture on boards with HSTX video, and shows Master System games in the 224-line mode whole and centred on RP2350 boards.
+> **v0.35.1** fixes red lines that could flicker on the screen on boards with a Raspberry Pi Pico (RP2040).
 
 # General Info
 
@@ -8,6 +8,12 @@
 [Binaries for each configuration and PCB design are at the end of this page](#downloads___).
 
 For board-by-board wiring, supported display modes and more refer to the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). The set of supported boards and their pinouts is identical between the two projects.
+
+# v0.35.1 Release notes
+
+## Fixes
+
+- **Boards with a Raspberry Pi Pico (RP2040):** red lines could flicker on the screen in some games, such as Sonic the Hedgehog.
 
 # v0.35 Release notes
 
