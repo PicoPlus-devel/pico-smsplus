@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> **v0.35.1** fixes red lines that could flicker on the screen on boards with a Raspberry Pi Pico (RP2040).
+> **v0.35.1** fixes a fault in the video output that could make the picture freeze on boards with a Raspberry Pi Pico (RP2040).
 
 # General Info
 
@@ -20,7 +20,9 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 
 ## Fixes
 
-- **Boards with a Raspberry Pi Pico (RP2040):** red lines could flicker on the screen in some games, such as Sonic the Hedgehog.
+- **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
+
+_Correction (9 December 2026): the first version of these notes said this also fixes red lines flickering in Sonic the Hedgehog. It does not; that is a separate issue and is still open._
 
 # v0.35 Release notes
 
