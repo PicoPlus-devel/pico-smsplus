@@ -96,6 +96,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_MENU_OVERSCAN]             = 0,  // Overscan in menu (menu.cpp force-shows this below the menu colors)
     [MOPT_GENESIS_PAD]               = 0,  // Genesis only
     [MOPT_NES_PALETTE]               = 0,  // NES only
+    [MOPT_BUTTON_LAYOUT]             = 1,  // NES or SNES: buttons 1 and 2 on NES B and A, or a SNES pad's Y and B
 };
 const uint8_t g_available_screen_modes_sms[] = {
 #if PICO_RP2350
@@ -1053,9 +1054,42 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
     int smssystem[2]{};
     unsigned long pushed, pushedsystem, pushedother;
     bool usbConnected = false;
+
+    // Button Layout (as in pico-infonesPlus): the game plays its button 1 and 2 on
+    // NES B and A, Button1 and Button2 of every controller. With SNES, a controller
+    // with four face buttons plays them on its left and bottom button (SNES Y and
+    // B) instead. Only the game sees that (gamebuttons below): smsbuttons keeps A
+    // and B as Button 1 and 2 for the button combinations, so they work in both
+    // layouts like the menu does.
+    const bool snesLayout = settings.flags.snesButtonLayout;
+#if NES_PIN_CLK != -1
+    // NES B and A of a GPIO pad (NESPAD_B, NESPAD_A). A NES pad shifts them out
+    // that way; a SNES pad puts its B and Y there, which is the SNES layout. In the
+    // NES layout a SNES pad's B and A are taken by name instead.
+    auto nespadGameBits = [](int padnum, bool layoutSnes) -> int
+    {
+        if (layoutSnes || nespad_padtype[padnum] != NESPAD_TYPE_SNES)
+        {
+            return nespad_states[padnum];
+        }
+        const uint16_t ext = nespad_states_ext[padnum];
+        int v = ext & (NESPAD_SELECT | NESPAD_START | NESPAD_UP | NESPAD_DOWN | NESPAD_LEFT | NESPAD_RIGHT);
+        if (ext & (1u << 8)) v |= NESPAD_A;
+        if (ext & (1u << 0)) v |= NESPAD_B;
+        return v;
+    };
+#endif
+#if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
+    // wiipad_read() has a (right) in bit 0, b (bottom) in bit 1 and y (left) in bit 9.
+    const int wiiGameBits = snesLayout ? ((wiipad_raw_cached & ~(NESPAD_A | NESPAD_B)) |
+                                          (wiipad_raw_cached & NESPAD_B ? NESPAD_A : 0) |
+                                          (wiipad_raw_cached & (1 << 9) ? NESPAD_B : 0))
+                                       : wiipad_raw_cached;
+#endif
     for (int i = 0; i < 2; i++)
     {
         int nespadbuttons = 0;
+        int nespadgame = 0; // NES B and A for the game, see above
         auto &dst = (i == 0) ? *pdwPad1 : *pdwPad2;
         auto &gp = io::getCurrentGamePadState(i);
         if (i == 0)
@@ -1072,6 +1106,14 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                          (gp.buttons & io::GamePadState::Button::DOWN ? INPUT_DOWN : 0) |
                          (gp.buttons & io::GamePadState::Button::A ? INPUT_BUTTON1 : 0) |
                          (gp.buttons & io::GamePadState::Button::B ? INPUT_BUTTON2 : 0) | 0;
+        // The game's buttons: NES B and A, the left and bottom button of a pad with
+        // four face buttons in the SNES layout.
+        const bool fourSnes = snesLayout && gp.snesFaceButtons;
+        const int nesB = fourSnes ? io::GamePadState::Button::Y : io::GamePadState::Button::B;
+        const int nesA = fourSnes ? io::GamePadState::Button::B : io::GamePadState::Button::A;
+        int gamebuttons = (smsbuttons & (INPUT_UP | INPUT_DOWN | INPUT_LEFT | INPUT_RIGHT)) |
+                          (gp.buttons & nesB ? INPUT_BUTTON1 : 0) |
+                          (gp.buttons & nesA ? INPUT_BUTTON2 : 0);
         int otherButtons = (gp.buttons & io::GamePadState::Button::X ? OTHER_BUTTON1 : 0) |
                            (gp.buttons & io::GamePadState::Button::Y ? OTHER_BUTTON2 : 0) | 0;
         smssystem[i] =
@@ -1086,11 +1128,13 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 1)
             {
                 nespadbuttons = nespadbuttons | nespad_states[1] | nespad_states[0];
+                nespadgame = nespadgame | nespadGameBits(1, snesLayout) | nespadGameBits(0, snesLayout);
             }
         }
         else
         {
             nespadbuttons |= nespad_states[i];
+            nespadgame |= nespadGameBits(i, snesLayout);
         }
 #endif
 // When USB controller is connected  wiipad acts as controller 2
@@ -1100,6 +1144,7 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 1)
             {
                 nespadbuttons |= wiipad_raw_cached;
+                nespadgame |= wiiGameBits;
             }
         }
         else // if no USB controller is connected, wiipad acts as controller 1
@@ -1107,6 +1152,7 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 0)
             {
                 nespadbuttons |= wiipad_raw_cached;
+                nespadgame |= wiiGameBits;
             }
         }
 #endif
@@ -1121,10 +1167,19 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             smssystem[i] |= ((nespadbuttons & NESPAD_SELECT ? INPUT_PAUSE : 0) |
                              (nespadbuttons & NESPAD_START ? INPUT_START : 0) | 0);
         }
+        if (nespadgame > 0)
+        {
+            gamebuttons |= ((nespadgame & NESPAD_UP ? INPUT_UP : 0) |
+                            (nespadgame & NESPAD_DOWN ? INPUT_DOWN : 0) |
+                            (nespadgame & NESPAD_LEFT ? INPUT_LEFT : 0) |
+                            (nespadgame & NESPAD_RIGHT ? INPUT_RIGHT : 0) |
+                            (nespadgame & NESPAD_B ? INPUT_BUTTON1 : 0) |
+                            (nespadgame & NESPAD_A ? INPUT_BUTTON2 : 0) | 0);
+        }
 
         // if (gp.buttons & io::GamePadState::Button::SELECT) printf("SELECT\n");
         // if (gp.buttons & io::GamePadState::Button::START) printf("START\n");
-        input.pad[i] = smsbuttons;
+        input.pad[i] = gamebuttons;
         auto p1 = smssystem[i];
         if (ignorepushed == false)
         {

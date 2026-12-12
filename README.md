@@ -275,14 +275,14 @@ The emulator supports two player games using two NES controllers or an USB gamec
 Below the button mapping for different controllers. You can also use a USB-keyboard.
 |     | (S)NES | Genesis | XInput | Dual Shock/Sense | Wii Classic |
 | --- | ------ | ------- | ------ | ---------------- | ----------- |
-| Button1 | B (*) |    A    |   A    |    X             |   A (**)    |
-| Button2 | A  |    B    |   B    |   Circle         |   B (**)    |
+| Button1 | B (*) |    A    |   A    |    X             |   B         |
+| Button2 | A  |    B    |   B    |   Circle         |   A         |
 | Button3 | X (SNES only) | C | Y | Triangle    |   X         |
 | Select  | select | Mode or C | Select | Select     |   Select    |
 
 (*) On SNES USB-controller press Y once to activate the B-button.
 
-(**) In a game, a Wii Classic pad follows the controller-port convention: A is Button1 and B is Button2. In the menu it follows the menu convention, where A chooses and B goes back — the same two buttons, labelled the other way round.
+In a game, Button1 is the Master System's button 1 and Button2 its button 2. With the **Button Layout** setting set to **SNES**, the left and the bottom button are used instead (SNES Y and B). See [Settings menu](#settings-menu).
 
 Button3 is a menu-only button — it opens the [recently played list](#recently-played-games) and does nothing in a game, so the Master System's two buttons are unaffected.
 
@@ -343,6 +343,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. |
 | Overscan fix in menu | For TVs that cut off the edges of the picture. **Off** (default), **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed. It applies to the menus only, not to the game picture. |
 | Fruit Jam VU Meter / Fruit Jam Volume Control | Fruit Jam only. |
+| Button Layout | The buttons a game uses as the Master System's button 1 and 2. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
 | YM2413 FM | FM sound for the Japanese Master System games that use it. Off by default. HSTX boards only. Changing it reboots the board to switch the processor clock, also when changed in-game, so change it from the main menu. See [YM2413 FM sound](#ym2413-fm-sound). |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
