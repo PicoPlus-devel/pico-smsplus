@@ -11,7 +11,7 @@ Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck 
 
 For board-by-board wiring, supported display modes and more refer to the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). The set of supported boards and their pinouts is identical between the two projects.
 
-# Next release
+# v0.36 Release notes
 
 ## What's new
 
