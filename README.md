@@ -1,7 +1,9 @@
 
 # pico-smsplus, A Sega Master System, Game Gear and SG-1000 emulator for RP2040/RP2350 based boards.
 
-This software is a port of [SmsPlus](https://segaretro.org/SMS_Plus), a Sega Master System and Game Gear emulator for RP2040/RP2350 based microcontroller boards like the RaspberryPi Pico and Pico 2. Sound and video are output over HDMI. Support for the Sega SG-1000 has been added to this port; see [SG-1000 support](#sg-1000-support).
+This software is a port of [SmsPlus](https://segaretro.org/SMS_Plus), a Sega Master System and Game Gear emulator for RP2040/RP2350 based microcontroller boards like the RaspberryPi Pico and Pico 2. Sound and video are output over HDMI.
+Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale).
+Support for the Sega SG-1000 has been added to this port; see [SG-1000 support](#sg-1000-support).
 The code for HDMI output is based on [Shuichi Takano's Pico-InfoNes project](https://github.com/shuichitakano/pico-infones) which in turn is based on [PicoDVI](https://github.com/Wren6991/PicoDVI).
 
 Create a FAT32 (recommended. see [#29](https://github.com/PicoPlus-devel/pico-smsplus/issues/29)) or exFAT formatted SD card and copy your Master System (.sms), Game Gear (.gg) and/or SG-1000 (.sg) roms and optional [metadata](#using-metadata) on to it.
@@ -14,6 +16,8 @@ Save and load state possible.
 Battery backed saves stored on SD for games that support this. 
 
 The SD card can be shown on a computer as a USB drive from the settings menu, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode).
+
+On the Adafruit Fruit Jam, the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) display can be used instead of a monitor. The emulator also runs on the [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) handhelds.
 
 See the [releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page for the supported RP2040/RP2350 boards.
 
@@ -83,10 +87,12 @@ The setting is only present on **HSTX-based RP2350 configurations**, which is wh
 | Breadboard or [PicoNES PCB](#picones-pcb) with a Pico 2 / Pico 2 W / Pimoroni Pico Plus 2 | `picosmsPlus_AdafruitDVISD_pico2_arm.uf2`, `picosmsPlus_AdafruitDVISD_pico2_w_arm.uf2` |
 | Adafruit Metro RP2350 | `picosmsPlus_AdafruitMetroRP2350_arm.uf2` |
 | Adafruit Fruit Jam | `picosmsPlus_AdafruitFruitJam_arm_piousb.uf2` |
+| Adafruit Fruit Jam with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) | `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` |
 | Murmulator M2 | `picosmsPlus_MurmulatorM2_arm.uf2` |
 | Olimex RP2040-PICO-PC with a Pico 2 | `picosmsPlus_OlimexPicoPC_arm.uf2` |
 | Pico Computer 3 | `picosmsPlus_PicoComputer3_arm.uf2` |
 | PCB for the Waveshare RP2350-PiZero | `picosmsPlus_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+| [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) | `picosmsPlus_PicoPocket_arm.uf2` |
 
 On every other configuration — all RP2040 boards, and the RP2350 boards that use the PicoDVI video driver instead of HSTX — the entry does not appear in the settings menu and those games fall back to their PSG soundtrack.
 
@@ -121,7 +127,8 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 ## Other RP2350 based boards
 
 
-- [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
+- [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), also with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. See [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+- The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions). See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
 - [Adafruit Metro RP2350](https://www.adafruit.com/product/6003) or [Adafruit Metro RP2350 with PSRAM](https://www.adafruit.com/product/6267)
 - [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107)
   Use the breadboard config, the Pimoroni Pico DV Demo base, or the [PicoNES PCB](#picones-pcb) v2.6 or v2.8 — these designs have through-holes, so the board can be plugged in on male headers instead of lying flat against the PCB, which the SP/CE connector on its back prevents.
@@ -131,6 +138,29 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 - [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Raspberry Pi Pico 2. Sound plays through HDMI and the audio jack at the same time, and a NES or SNES controller can be connected to the UEXT connector. See [Olimex RP2040-PICO-PC](https://github.com/PicoPlus-devel/pico-infonesPlus#olimex-rp2040-pico-pc). There is no Pico 2 W binary.
 - [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3). The PSRAM on the board is used instead of flash to load the roms from SD. Up to two NES or SNES controllers and a Wii Classic controller can be connected to the I/O header. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3). Support for this board is new, and its pin assignment may still change.
 - [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), designed by Liu Szuping ([szuping](https://github.com/szuping)), with HDMI, an audio jack, NES and SNES controller ports and a socket for an ESP32 module running [BlueRetro](https://github.com/darthcloud/blueretro) for Bluetooth controllers. Sound plays through HDMI, or through the audio jack with *External Audio* in the settings menu. PSRAM is optional and has to be soldered onto the RP2350-PiZero. The PCB design is not yet available.
+
+## Fruit Jam Touch Deck
+
+<img src="assets/TouchDeck.jpg" width="400" alt="The Fruit Jam Touch Deck 2.8-inch display (Rev A) on a Fruit Jam">
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. An enlarged Game Gear game is shown without the border around it, and the frame rate is then shown in the top left corner of the game picture.
+- Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
+
+## PicoPocket and PicoPocket Royale
+
+The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. Both use the same file, `picosmsPlus_PicoPocket_arm.uf2`. Only the Pico 2 (RP2350) versions of the handhelds are supported.
+
+- **Buttons:** B is button 1 and A is button 2. X is START (the Start button of the Game Gear) and Y is SELECT (the Pause button of the Master System), so Y + X opens the settings menu.
+- **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
+- **Picture size:** **Game Gear size** and **Master System size** work as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **No PSRAM:** games are copied from the SD card into flash memory before they start.
+
+Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
 
 
 ***
@@ -261,14 +291,14 @@ The emulator supports two player games using two NES controllers or an USB gamec
 Below the button mapping for different controllers. You can also use a USB-keyboard.
 |     | (S)NES | Genesis | XInput | Dual Shock/Sense | Wii Classic |
 | --- | ------ | ------- | ------ | ---------------- | ----------- |
-| Button1 | B (*) |    A    |   A    |    X             |   A (**)    |
-| Button2 | A  |    B    |   B    |   Circle         |   B (**)    |
+| Button1 | B (*) |    A    |   A    |    X             |   B         |
+| Button2 | A  |    B    |   B    |   Circle         |   A         |
 | Button3 | X (SNES only) | C | Y | Triangle    |   X         |
 | Select  | select | Mode or C | Select | Select     |   Select    |
 
 (*) On SNES USB-controller press Y once to activate the B-button.
 
-(**) In a game, a Wii Classic pad follows the controller-port convention: A is Button1 and B is Button2. In the menu it follows the menu convention, where A chooses and B goes back — the same two buttons, labelled the other way round.
+In a game, Button1 is the Master System's button 1 and Button2 its button 2. With the **Button Layout** setting set to **SNES**, the left and the bottom button are used instead (SNES Y and B). See [Settings menu](#settings-menu).
 
 Button3 is a menu-only button — it opens the [recently played list](#recently-played-games) and does nothing in a game, so the Master System's two buttons are unaffected.
 
@@ -329,6 +359,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. |
 | Overscan fix in menu | For TVs that cut off the edges of the picture. **Off** (default), **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed. It applies to the menus only, not to the game picture. |
 | Fruit Jam VU Meter / Fruit Jam Volume Control | Fruit Jam only. |
+| Button Layout | The buttons a game uses as the Master System's button 1 and 2. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
 | YM2413 FM | FM sound for the Japanese Master System games that use it. Off by default. HSTX boards only. Changing it reboots the board to switch the processor clock, also when changed in-game, so change it from the main menu. See [YM2413 FM sound](#ym2413-fm-sound). |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
@@ -356,6 +387,8 @@ Behaviour depends on where controllers are connected on your board.
 | Controllers on the console's own USB port | That port is the one connected to the computer, so a USB controller cannot be used while the card is mounted. Press Button1 on a controller in the NES controller port, or eject the drive on the computer. The console restarts afterwards. |
 | RP2040 boards | As above, and the screen is switched off for as long as the card is mounted. These boards cannot drive the video output while the computer is reading the card. The menu explains this first and lets you go back without mounting anything. |
 
+On the Fruit Jam with the [Touch Deck](#fruit-jam-touch-deck) (HW_CONFIG 19), the USB-C port is also the serial port for log messages. Entering and leaving USB drive mode disconnects and reconnects the port for about a second, as the drive is added to it and removed again.
+
 > [!CAUTION]
 > Eject the drive on the computer rather than pressing Button1. Ejecting makes the computer write out anything it still had cached, and the console leaves USB drive mode on its own once it has. Pressing Button1 while the computer still has the drive open can leave files on the card incomplete.
 
@@ -366,11 +399,11 @@ Gamepad buttons:
   - Reset the game
   - Manage save states.
   - Adjust settings and resume your game.
-- SELECT + UP/SELECT + DOWN: switches screen modes. On the HSTX boards listed under [YM2413 FM sound](#ym2413-fm-sound) this toggles scanlines instead.
+- SELECT + UP/SELECT + DOWN: switches screen modes. On the HSTX boards listed under [YM2413 FM sound](#ym2413-fm-sound) this toggles scanlines instead. Not on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck), which has no scanlines.
 - START + Button2 : Toggle framerate display
 - START + DOWN : (quick) Save state. (slot 5)
 - START + UP : (quick) Load state. (slot 5)
-- **Boards with HSTX video only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu.
+- **Boards with HSTX video and the Fruit Jam Touch Deck only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu. On the Touch Deck the sizes are scaled to its smaller display, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **Pimoroni Pico DV Demo Base and Murmulator M1 only**: SELECT + LEFT: Switch audio output to the speakers connected to the line-out jack. The speaker setting will be remembered when the emulator is restarted.
 - **Fruit Jam Only** 
   - Plugging in headphones mutes the built-in speaker; unplugging them turns it back on.

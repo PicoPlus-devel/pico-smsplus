@@ -14,6 +14,7 @@
 #include "ff.h"
 #include "tusb.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
 #include "menu.h"
 #include "nespad.h"
 #include "wiipad.h"
@@ -75,7 +76,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]                = 1,
     [MOPT_FONT_BACK_COLOR]           = 1,
     [MOPT_FRUITJAM_VUMETER]          = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8),
+    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8 || HW_CONFIG == 19),
     [MOPT_DMG_PALETTE]               = 0,  // Game Boy only
     [MOPT_BORDER_MODE]               = 0,  // Game Boy only
     [MOPT_RAPID_FIRE_ON_A]           = 0,
@@ -96,6 +97,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_MENU_OVERSCAN]             = 0,  // Overscan in menu (menu.cpp force-shows this below the menu colors)
     [MOPT_GENESIS_PAD]               = 0,  // Genesis only
     [MOPT_NES_PALETTE]               = 0,  // NES only
+    [MOPT_BUTTON_LAYOUT]             = 1,  // NES or SNES: buttons 1 and 2 on NES B and A, or a SNES pad's Y and B
 };
 const uint8_t g_available_screen_modes_sms[] = {
 #if PICO_RP2350
@@ -125,11 +127,12 @@ const uint8_t g_available_screen_modes_sms[] = {
 
 #if HSTX && HSTX_ZOOM
 // ---------------------------------------------------------------------------
-// Picture size (HSTX boards only).
+// Picture size (HSTX boards, and the LCD of HW_CONFIG 19).
 //
 // The HSTX scan-out magnifies the picture where it already is in the
 // framebuffer (hstx_setZoom, pico_shared/drivers/pico_hdmi/hstx_zoom.h), so no
-// buffer is added and the drawing code stays as it is.
+// buffer is added and the drawing code stays as it is. The LCD back-end shows
+// the same window at half these sizes, without the bezel around it.
 //   Game Gear, 160x144:     Normal, 3x (480x432, every pixel on 3x3, with the
 //                           bezel around it) or Fit (534x480, the full height)
 //   Master System, SG-1000: Normal or Fit (256x192 at 2.5x: the whole screen;
@@ -149,8 +152,18 @@ static const char *const ggZoomNames[] = {"Normal", "3x", "Fit"};
 static const int ggZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_3X, HSTX_ZOOM_10_3};
 static const char *const smsZoomNames[] = {"Normal", "Fit"};
 static const int smsZoomModes[] = {HSTX_ZOOM_OFF, HSTX_ZOOM_5_2};
-static int ggZoom = 0, smsZoom = 0;           // indexes into the tables above
-static int ggZoomSaved = 0, smsZoomSaved = 0; // what the file holds
+// Without a file, and what DEFAULT in the settings menu selects: Normal on HDMI, Fit on the
+// Touch Deck's small LCD (FRENS_LCD), where only Fit gives the picture the whole screen height.
+#if FRENS_LCD
+#define GG_ZOOM_DEFAULT 2  // Fit
+#define SMS_ZOOM_DEFAULT 1 // Fit
+#else
+#define GG_ZOOM_DEFAULT 0  // Normal
+#define SMS_ZOOM_DEFAULT 0 // Normal
+#endif
+// indexes into the tables above, and what the file holds
+static int ggZoom = GG_ZOOM_DEFAULT, smsZoom = SMS_ZOOM_DEFAULT;
+static int ggZoomSaved = GG_ZOOM_DEFAULT, smsZoomSaved = SMS_ZOOM_DEFAULT;
 static bool zoomOn = false;                   // the game is shown, not a menu
 static bool zoom224 = false;                  // the window set for the 224-line mode
 // With a Game Gear picture magnified the frame rate moves into the bezel left
@@ -158,6 +171,9 @@ static bool zoom224 = false;                  // the window set for the 224-line
 // picture fills the screen when magnified, so there it stays in the picture.
 #define FPSLEFTMARGIN_ZOOMED 8
 static int fpsLeftMargin = FPSLEFTMARGIN;
+// The LCD (FRENS_LCD) shows only the magnified picture, without the bezel, so there a magnified
+// Game Gear picture gets the frame rate in its top left corner.
+static int fpsTop = FPSSTART;
 
 static void sms_settings_save()
 {
@@ -257,7 +273,13 @@ static void applyZoom(bool on)
         printf("Picture size: Normal for the menu (%s kept)\n", name);
     }
     zoomOn = on;
+#if FRENS_LCD
+    const bool fpsInPicture = gg && mode != HSTX_ZOOM_OFF;
+    fpsTop = fpsInPicture ? MARGINTOP + 24 : FPSSTART;
+    fpsLeftMargin = fpsInPicture ? PICTURE_X + 48 + 8 : FPSLEFTMARGIN;
+#else
     fpsLeftMargin = gg && mode != HSTX_ZOOM_OFF ? FPSLEFTMARGIN_ZOOMED : FPSLEFTMARGIN;
+#endif
 }
 
 static int opt_gg_zoom_get(void)
@@ -284,13 +306,14 @@ static void opt_sms_zoom_set(int choice)
 }
 
 static const MenuEmulatorOption zoomOptions[] = {
-    {"Game Gear size", "Normal, 3x or Fit (Select+B1/B2)", COUNT_OF(ggZoomModes), ggZoomNames, 0, opt_gg_zoom_get,
-     opt_gg_zoom_set},
-    {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames, 0,
-     opt_sms_zoom_get, opt_sms_zoom_set},
+    {"Game Gear size", "Normal, 3x or Fit (Select+B1/B2)", COUNT_OF(ggZoomModes), ggZoomNames, GG_ZOOM_DEFAULT,
+     opt_gg_zoom_get, opt_gg_zoom_set},
+    {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames,
+     SMS_ZOOM_DEFAULT, opt_sms_zoom_get, opt_sms_zoom_set},
 };
 #else
 static constexpr int fpsLeftMargin = FPSLEFTMARGIN;
+static constexpr int fpsTop = FPSSTART;
 #endif
 
 static bool reset = false;
@@ -360,60 +383,26 @@ static inline void psg_postprocess(short raw_l, short raw_r,
     *out_r = (short)yr;
 }
 
-#if !HSTX
-#define DVILOGDROPPEDSAMPLES 0
-static void inline processaudioPerFrameDVI()
+// A frame of sound to the display: HDMI, or the PicoDVI ring (the rest of the frame is dropped
+// when that is full).
+static void inline processaudioPerFrameDisplay()
 {
-    auto &ring = dvi_->getAudioRingBuffer();
-    int totalSamples = snd.bufsize;
-    int written = 0;
-
-    while (written < totalSamples)
+    int i = 0;
+    Frens::Video::audioWrite(snd.bufsize, [&](int &l, int &r) __attribute__((always_inline))
     {
-        int n = std::min<int>(totalSamples - written, ring.getWritableSize());
-        if (n == 0)
-        {
-#if DVILOGDROPPEDSAMPLES
-            static int dropped = 0;
-            dropped += (totalSamples - written);
-            if (dropped % 100 == 0)
-            {
-                printf("DVI audio buffer full, dropping samples! Total dropped: %d\n", dropped);
-            }
-#endif
-            break; // Buffer full, can't write more
-        }
-        auto p = ring.getWritePointer();
-        for (int i = 0; i < n; ++i)
-        {
-            short l = snd.buffer[0][written + i];
-            short r = snd.buffer[1][written + i];
-            short ol, or_;
-            psg_postprocess(l, r, &ol, &or_);
-            *p++ = {ol, or_};
-        }
-        ring.advanceWritePointer(n);
-        written += n;
-    }
-}
-#else // !HSTX
-static void inline processaudioPerFrameHSTX() {
-     for (int i = 0; i < snd.bufsize; i++)
-    {
-        short l = snd.buffer[0][i];
-        short r = snd.buffer[1][i];
         short ol, or_;
-        psg_postprocess(l, r, &ol, &or_);
-        hstx_push_audio_sample(ol, or_);
+        psg_postprocess(snd.buffer[0][i], snd.buffer[1][i], &ol, &or_);
+        ++i;
+        l = ol;
+        r = or_;
 #if ENABLE_VU_METER
-        if (settings.flags.enableVUMeter)
+        if (!FRENS_VIDEO_PICODVI && settings.flags.enableVUMeter) // as before: HDMI only
         {
             addSampleToVUMeter(ol);
         }
 #endif
-    }
+    });
 }
-#endif
 static void inline processaudioPerFrameI2S()
 {
     for (int i = 0; i < snd.bufsize; i++)
@@ -619,74 +608,33 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
 #endif
     // Adjust line number to center the emulator display
     line += MARGINTOP;
-    // Only render lines that are visible on the screen, keeping into account top and bottom margins.
-    // A framebuffer has no margins: every row, so a 224-line picture fits whole (render_full_224).
-#if HSTX
-    if (line < 0 || line >= 240)
+    // Only render lines that are visible on the screen. PicoDVI's line queue leaves a top and
+    // bottom margin; a framebuffer has none, so a 224-line picture fits whole (render_full_224).
+    if (Frens::Video::fbActive() ? (line < 0 || line >= 240) : (line < MARGINTOP || line >= 240 - MARGINBOTTOM))
         return;
-#elif FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed() ? (line < 0 || line >= 240) : (line < MARGINTOP || line >= 240 - MARGINBOTTOM))
-        return;
-#else
-    if (line < MARGINTOP || line >= 240 - MARGINBOTTOM)
-        return;
-#endif
-    uint16_t *sbuffer;
-    uint16_t *currentLineBuf = nullptr;
-#if !HSTX
-    dvi::DVI::LineBuffer *b{};
-#if FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed())
-    {
-        currentLineBuf = &Frens::framebuffer[line * 320];
-        sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
-        if (buffer)
-        {
-            for (int i = screenCropX ; i < BMP_WIDTH - screenCropX; i++)
-            {
-                sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
-            }
-        }
-    }
-    else
-    {
-#endif
-        b = dvi_->getLineBuffer();
-        currentLineBuf = b->data();
-        if (buffer)
-        {
-            uint16_t *sbuffer = b->data() + 32 + (IS_GG ? 48 : 0);
-            for (int i = screenCropX; i < BMP_WIDTH - screenCropX; i++)
-            {
-                sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
-            }
-        }
-        else
-        {
-            sbuffer = b->data() + 32;
-            __builtin_memset(sbuffer, 0, 512);
-        }
-#else
-    currentLineBuf = hstx_getlineFromFramebuffer(line);
-    sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
+    Frens::Video::Line ln;
+    Frens::Video::lineBegin(ln, line);
+    uint16_t *currentLineBuf = ln.px;
     if (buffer)
     {
-        for (int i = screenCropX ; i < BMP_WIDTH - screenCropX; i++)
+        uint16_t *sbuffer = currentLineBuf + 32 + (IS_GG ? 48 : 0);
+        for (int i = screenCropX; i < BMP_WIDTH - screenCropX; i++)
         {
             sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
         }
     }
-#endif
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
+#if FRENS_VIDEO_LINE_QUEUE
+    else if (!FRENS_VIDEO_FB_RUNTIME || ln.lb)
+    {
+        // A queued line buffer still holds an old line: clear it. A framebuffer row keeps its picture.
+        __builtin_memset(currentLineBuf + 32, 0, 512);
     }
 #endif
-#endif
     // Display frame rate
-    if (settings.flags.displayFrameRate && line >= FPSSTART && line < FPSEND)
+    if (settings.flags.displayFrameRate && line >= fpsTop && line < fpsTop + 8)
     {
         WORD *fpsBuffer = currentLineBuf + fpsLeftMargin;
-        int rowInChar = line % 8;
+        int rowInChar = line - fpsTop;
         for (auto i = 0; i < 2; i++)
         {
             char firstFpsDigit = fpsString[i];
@@ -706,17 +654,7 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
         }
     }
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-    if (!Frens::isFrameBufferUsed())
-    {
-#endif
-        assert(currentLineBuffer_);
-        dvi_->setLineBuffer(line, b);
-#if FRAMEBUFFERISPOSSIBLE
-    }
-#endif
-#endif
+    Frens::Video::lineEnd(ln, line);
     return;
 }
 
@@ -879,12 +817,7 @@ static inline int ProcessAfterFrameIsRendered()
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     auto onOff = hw_divider_s32_quotient_inlined(count, 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
@@ -1032,9 +965,42 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
     int smssystem[2]{};
     unsigned long pushed, pushedsystem, pushedother;
     bool usbConnected = false;
+
+    // Button Layout (as in pico-infonesPlus): the game plays its button 1 and 2 on
+    // NES B and A, Button1 and Button2 of every controller. With SNES, a controller
+    // with four face buttons plays them on its left and bottom button (SNES Y and
+    // B) instead. Only the game sees that (gamebuttons below): smsbuttons keeps A
+    // and B as Button 1 and 2 for the button combinations, so they work in both
+    // layouts like the menu does.
+    const bool snesLayout = settings.flags.snesButtonLayout;
+#if NES_PIN_CLK != -1
+    // NES B and A of a GPIO pad (NESPAD_B, NESPAD_A). A NES pad shifts them out
+    // that way; a SNES pad puts its B and Y there, which is the SNES layout. In the
+    // NES layout a SNES pad's B and A are taken by name instead.
+    auto nespadGameBits = [](int padnum, bool layoutSnes) -> int
+    {
+        if (layoutSnes || nespad_padtype[padnum] != NESPAD_TYPE_SNES)
+        {
+            return nespad_states[padnum];
+        }
+        const uint16_t ext = nespad_states_ext[padnum];
+        int v = ext & (NESPAD_SELECT | NESPAD_START | NESPAD_UP | NESPAD_DOWN | NESPAD_LEFT | NESPAD_RIGHT);
+        if (ext & (1u << 8)) v |= NESPAD_A;
+        if (ext & (1u << 0)) v |= NESPAD_B;
+        return v;
+    };
+#endif
+#if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
+    // wiipad_read() has a (right) in bit 0, b (bottom) in bit 1 and y (left) in bit 9.
+    const int wiiGameBits = snesLayout ? ((wiipad_raw_cached & ~(NESPAD_A | NESPAD_B)) |
+                                          (wiipad_raw_cached & NESPAD_B ? NESPAD_A : 0) |
+                                          (wiipad_raw_cached & (1 << 9) ? NESPAD_B : 0))
+                                       : wiipad_raw_cached;
+#endif
     for (int i = 0; i < 2; i++)
     {
         int nespadbuttons = 0;
+        int nespadgame = 0; // NES B and A for the game, see above
         auto &dst = (i == 0) ? *pdwPad1 : *pdwPad2;
         auto &gp = io::getCurrentGamePadState(i);
         if (i == 0)
@@ -1045,17 +1011,31 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                 strcpy(gamepadType, gp.GamePadName);
             }
         }
-        int smsbuttons = (gp.buttons & io::GamePadState::Button::LEFT ? INPUT_LEFT : 0) |
-                         (gp.buttons & io::GamePadState::Button::RIGHT ? INPUT_RIGHT : 0) |
-                         (gp.buttons & io::GamePadState::Button::UP ? INPUT_UP : 0) |
-                         (gp.buttons & io::GamePadState::Button::DOWN ? INPUT_DOWN : 0) |
-                         (gp.buttons & io::GamePadState::Button::A ? INPUT_BUTTON1 : 0) |
-                         (gp.buttons & io::GamePadState::Button::B ? INPUT_BUTTON2 : 0) | 0;
-        int otherButtons = (gp.buttons & io::GamePadState::Button::X ? OTHER_BUTTON1 : 0) |
-                           (gp.buttons & io::GamePadState::Button::Y ? OTHER_BUTTON2 : 0) | 0;
+        // The handheld's own buttons (FRENS_GPIO_GAMEPAD, else none) are player 1's too:
+        // a pad with two game buttons in the NES layout, whatever the Button Layout.
+        const uint32_t local = (i == 0) ? io::readGpioGamePad() : 0;
+        const uint32_t buttons = gp.buttons | local;
+        int smsbuttons = (buttons & io::GamePadState::Button::LEFT ? INPUT_LEFT : 0) |
+                         (buttons & io::GamePadState::Button::RIGHT ? INPUT_RIGHT : 0) |
+                         (buttons & io::GamePadState::Button::UP ? INPUT_UP : 0) |
+                         (buttons & io::GamePadState::Button::DOWN ? INPUT_DOWN : 0) |
+                         (buttons & io::GamePadState::Button::A ? INPUT_BUTTON1 : 0) |
+                         (buttons & io::GamePadState::Button::B ? INPUT_BUTTON2 : 0) | 0;
+        // The game's buttons: NES B and A, the left and bottom button of a pad with
+        // four face buttons in the SNES layout.
+        const bool fourSnes = snesLayout && gp.snesFaceButtons;
+        const int nesB = fourSnes ? io::GamePadState::Button::Y : io::GamePadState::Button::B;
+        const int nesA = fourSnes ? io::GamePadState::Button::B : io::GamePadState::Button::A;
+        int gamebuttons = (smsbuttons & (INPUT_UP | INPUT_DOWN | INPUT_LEFT | INPUT_RIGHT)) |
+                          (gp.buttons & nesB ? INPUT_BUTTON1 : 0) |
+                          (gp.buttons & nesA ? INPUT_BUTTON2 : 0) |
+                          (local & io::GamePadState::Button::B ? INPUT_BUTTON1 : 0) |
+                          (local & io::GamePadState::Button::A ? INPUT_BUTTON2 : 0);
+        int otherButtons = (buttons & io::GamePadState::Button::X ? OTHER_BUTTON1 : 0) |
+                           (buttons & io::GamePadState::Button::Y ? OTHER_BUTTON2 : 0) | 0;
         smssystem[i] =
-            (gp.buttons & io::GamePadState::Button::SELECT ? INPUT_PAUSE : 0) |
-            (gp.buttons & io::GamePadState::Button::START ? INPUT_START : 0) |
+            (buttons & io::GamePadState::Button::SELECT ? INPUT_PAUSE : 0) |
+            (buttons & io::GamePadState::Button::START ? INPUT_START : 0) |
             0;
 
 #if NES_PIN_CLK != -1
@@ -1065,11 +1045,13 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 1)
             {
                 nespadbuttons = nespadbuttons | nespad_states[1] | nespad_states[0];
+                nespadgame = nespadgame | nespadGameBits(1, snesLayout) | nespadGameBits(0, snesLayout);
             }
         }
         else
         {
             nespadbuttons |= nespad_states[i];
+            nespadgame |= nespadGameBits(i, snesLayout);
         }
 #endif
 // When USB controller is connected  wiipad acts as controller 2
@@ -1079,6 +1061,7 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 1)
             {
                 nespadbuttons |= wiipad_raw_cached;
+                nespadgame |= wiiGameBits;
             }
         }
         else // if no USB controller is connected, wiipad acts as controller 1
@@ -1086,6 +1069,7 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             if (i == 0)
             {
                 nespadbuttons |= wiipad_raw_cached;
+                nespadgame |= wiiGameBits;
             }
         }
 #endif
@@ -1100,10 +1084,19 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             smssystem[i] |= ((nespadbuttons & NESPAD_SELECT ? INPUT_PAUSE : 0) |
                              (nespadbuttons & NESPAD_START ? INPUT_START : 0) | 0);
         }
+        if (nespadgame > 0)
+        {
+            gamebuttons |= ((nespadgame & NESPAD_UP ? INPUT_UP : 0) |
+                            (nespadgame & NESPAD_DOWN ? INPUT_DOWN : 0) |
+                            (nespadgame & NESPAD_LEFT ? INPUT_LEFT : 0) |
+                            (nespadgame & NESPAD_RIGHT ? INPUT_RIGHT : 0) |
+                            (nespadgame & NESPAD_B ? INPUT_BUTTON1 : 0) |
+                            (nespadgame & NESPAD_A ? INPUT_BUTTON2 : 0) | 0);
+        }
 
         // if (gp.buttons & io::GamePadState::Button::SELECT) printf("SELECT\n");
         // if (gp.buttons & io::GamePadState::Button::START) printf("START\n");
-        input.pad[i] = smsbuttons;
+        input.pad[i] = gamebuttons;
         auto p1 = smssystem[i];
         if (ignorepushed == false)
         {
@@ -1141,9 +1134,11 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                     printf("Using DVIAudio\n");
                 }
 
-#else
+#elif !FRENS_LCD
                 settings.flags.useExtAudio = 0;
 #endif
+                // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI audio to
+                // switch to.
                 //FrensSettings::savesettings();
             }
             else if (pushed & INPUT_UP)
@@ -1217,14 +1212,14 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             }
             else if (pushed & INPUT_LEFT)
             {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                 settings.fruitjamVolumeLevel = std::max(-63, settings.fruitjamVolumeLevel - 1);
                 EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
             }
             else if (pushed & INPUT_RIGHT)
             {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                 settings.fruitjamVolumeLevel = std::min(23, settings.fruitjamVolumeLevel + 1);
                 EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
@@ -1296,11 +1291,7 @@ void in_ram(process)(void)
         } else
 #endif
         {
-#if !HSTX
-            processaudioPerFrameDVI();
-#else
-            processaudioPerFrameHSTX();
-#endif
+            processaudioPerFrameDisplay();
         }
         ProcessAfterFrameIsRendered();
     }

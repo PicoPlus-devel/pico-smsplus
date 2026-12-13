@@ -160,9 +160,10 @@ target_compile_definitions(${projectname} PUBLIC
 # Normal or Fit, 2.5x on the whole screen, which HSTX_ZOOM_WITH_5_2 builds in;
 # in the 224-line mode 15/7 (548x480), which HSTX_ZOOM_WITH_15_7 builds in.
 # PicoDVI cannot scale like this without a new TMDS table, so HSTX only; this
-# mirrors the HSTX macro in FrensHelpers.h.
+# mirrors the HSTX macro in FrensHelpers.h. The LCD of HW_CONFIG 19 (FRENS_LCD)
+# scales the same windows itself, at half the HDMI size.
 if (NOT PICO_PLATFORM STREQUAL "rp2040"
-    AND GPIOHSTXD0 AND GPIOHSTXD1 AND GPIOHSTXD2 AND GPIOHSTXCK)
+    AND ((GPIOHSTXD0 AND GPIOHSTXD1 AND GPIOHSTXD2 AND GPIOHSTXCK) OR FRENS_LCD))
     message(STATUS "HSTX build: picture size (zoom) Normal / 3x / Fit.")
     target_compile_definitions(${projectname} PUBLIC
         HSTX_ZOOM=1
