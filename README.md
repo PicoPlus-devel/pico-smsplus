@@ -1,7 +1,9 @@
 
 # pico-smsplus, A Sega Master System, Game Gear and SG-1000 emulator for RP2040/RP2350 based boards.
 
-This software is a port of [SmsPlus](https://segaretro.org/SMS_Plus), a Sega Master System and Game Gear emulator for RP2040/RP2350 based microcontroller boards like the RaspberryPi Pico and Pico 2. Sound and video are output over HDMI. Support for the Sega SG-1000 has been added to this port; see [SG-1000 support](#sg-1000-support).
+This software is a port of [SmsPlus](https://segaretro.org/SMS_Plus), a Sega Master System and Game Gear emulator for RP2040/RP2350 based microcontroller boards like the RaspberryPi Pico and Pico 2. Sound and video are output over HDMI.
+Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale).
+Support for the Sega SG-1000 has been added to this port; see [SG-1000 support](#sg-1000-support).
 The code for HDMI output is based on [Shuichi Takano's Pico-InfoNes project](https://github.com/shuichitakano/pico-infones) which in turn is based on [PicoDVI](https://github.com/Wren6991/PicoDVI).
 
 Create a FAT32 (recommended. see [#29](https://github.com/PicoPlus-devel/pico-smsplus/issues/29)) or exFAT formatted SD card and copy your Master System (.sms), Game Gear (.gg) and/or SG-1000 (.sg) roms and optional [metadata](#using-metadata) on to it.
