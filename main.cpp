@@ -14,6 +14,7 @@
 #include "ff.h"
 #include "tusb.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
 #include "menu.h"
 #include "nespad.h"
 #include "wiipad.h"
@@ -1010,12 +1011,16 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                 strcpy(gamepadType, gp.GamePadName);
             }
         }
-        int smsbuttons = (gp.buttons & io::GamePadState::Button::LEFT ? INPUT_LEFT : 0) |
-                         (gp.buttons & io::GamePadState::Button::RIGHT ? INPUT_RIGHT : 0) |
-                         (gp.buttons & io::GamePadState::Button::UP ? INPUT_UP : 0) |
-                         (gp.buttons & io::GamePadState::Button::DOWN ? INPUT_DOWN : 0) |
-                         (gp.buttons & io::GamePadState::Button::A ? INPUT_BUTTON1 : 0) |
-                         (gp.buttons & io::GamePadState::Button::B ? INPUT_BUTTON2 : 0) | 0;
+        // The handheld's own buttons (FRENS_GPIO_GAMEPAD, else none) are player 1's too:
+        // a pad with two game buttons in the NES layout, whatever the Button Layout.
+        const uint32_t local = (i == 0) ? io::readGpioGamePad() : 0;
+        const uint32_t buttons = gp.buttons | local;
+        int smsbuttons = (buttons & io::GamePadState::Button::LEFT ? INPUT_LEFT : 0) |
+                         (buttons & io::GamePadState::Button::RIGHT ? INPUT_RIGHT : 0) |
+                         (buttons & io::GamePadState::Button::UP ? INPUT_UP : 0) |
+                         (buttons & io::GamePadState::Button::DOWN ? INPUT_DOWN : 0) |
+                         (buttons & io::GamePadState::Button::A ? INPUT_BUTTON1 : 0) |
+                         (buttons & io::GamePadState::Button::B ? INPUT_BUTTON2 : 0) | 0;
         // The game's buttons: NES B and A, the left and bottom button of a pad with
         // four face buttons in the SNES layout.
         const bool fourSnes = snesLayout && gp.snesFaceButtons;
@@ -1023,12 +1028,14 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
         const int nesA = fourSnes ? io::GamePadState::Button::B : io::GamePadState::Button::A;
         int gamebuttons = (smsbuttons & (INPUT_UP | INPUT_DOWN | INPUT_LEFT | INPUT_RIGHT)) |
                           (gp.buttons & nesB ? INPUT_BUTTON1 : 0) |
-                          (gp.buttons & nesA ? INPUT_BUTTON2 : 0);
-        int otherButtons = (gp.buttons & io::GamePadState::Button::X ? OTHER_BUTTON1 : 0) |
-                           (gp.buttons & io::GamePadState::Button::Y ? OTHER_BUTTON2 : 0) | 0;
+                          (gp.buttons & nesA ? INPUT_BUTTON2 : 0) |
+                          (local & io::GamePadState::Button::B ? INPUT_BUTTON1 : 0) |
+                          (local & io::GamePadState::Button::A ? INPUT_BUTTON2 : 0);
+        int otherButtons = (buttons & io::GamePadState::Button::X ? OTHER_BUTTON1 : 0) |
+                           (buttons & io::GamePadState::Button::Y ? OTHER_BUTTON2 : 0) | 0;
         smssystem[i] =
-            (gp.buttons & io::GamePadState::Button::SELECT ? INPUT_PAUSE : 0) |
-            (gp.buttons & io::GamePadState::Button::START ? INPUT_START : 0) |
+            (buttons & io::GamePadState::Button::SELECT ? INPUT_PAUSE : 0) |
+            (buttons & io::GamePadState::Button::START ? INPUT_START : 0) |
             0;
 
 #if NES_PIN_CLK != -1
