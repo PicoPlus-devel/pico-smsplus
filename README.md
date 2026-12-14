@@ -128,7 +128,7 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 
 
 - [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), also with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. See [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
-- The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions). See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+- The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions; Pico versions coming soon). See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
 - [Adafruit Metro RP2350](https://www.adafruit.com/product/6003) or [Adafruit Metro RP2350 with PSRAM](https://www.adafruit.com/product/6267)
 - [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107)
   Use the breadboard config, the Pimoroni Pico DV Demo base, or the [PicoNES PCB](#picones-pcb) v2.6 or v2.8 — these designs have through-holes, so the board can be plugged in on male headers instead of lying flat against the PCB, which the SP/CE connector on its back prevents.
@@ -152,7 +152,12 @@ The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) 
 
 ## PicoPocket and PicoPocket Royale
 
-The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. Both use the same file, `picosmsPlus_PicoPocket_arm.uf2`. Only the Pico 2 (RP2350) versions of the handhelds are supported.
+| PicoPocket | PicoPocket Royale |
+|:--|:--|
+| <img src="assets/PicoPocket.jpg" height="320" alt="A PicoPocket handheld"> | <img src="assets/PicoPocketRoyale.jpg" height="320" alt="A PicoPocket Royale with the pico-infonesPlus menu on its display"> |
+| Photo: [Megazoid](https://github.com/Megazoids-Hut) | Photo: [Gavin Knight](https://github.com/DynaMight1124) |
+
+The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico or Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. The PicoPocket is also described on [Hackster.io](https://www.hackster.io/megazoid/picopocket-cb00f7). Both use the same file, `picosmsPlus_PicoPocket_arm.uf2`. This file is for the Pico 2 (RP2350) versions of the handhelds. Support for the Pico (RP2040) versions is coming soon.
 
 - **Buttons:** B is button 1 and A is button 2. X is START (the Start button of the Game Gear) and Y is SELECT (the Pause button of the Master System), so Y + X opens the settings menu.
 - **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
