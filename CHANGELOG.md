@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> **v0.35.1** fixes a fault in the video output that could make the picture freeze on boards with a Raspberry Pi Pico (RP2040).
+> **v0.36** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds and a *Button Layout* setting, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
 
 # General Info
 
@@ -19,6 +19,7 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 - **PicoPocket and PicoPocket Royale.** The emulator now runs on these handhelds (Raspberry Pi Pico 2 versions), using their own display, buttons and speaker. If the colors look wrong, switch on Invert Colors in the settings menu. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-smsplus/blob/main/README.md#picopocket-and-picopocket-royale).
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 - **Button layout.** Button 1 and button 2 changed places: button 1 is now NES B (on a SNES, Xbox or PlayStation controller the bottom button) and button 2 NES A (the right button), so a NES controller has button 1 on the left, as the Master System controller does. The new *Button Layout* setting, as in pico-infonesPlus, plays them on the left and bottom button of a controller with four face buttons instead (SNES: Y and B).
+- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the PicoPocket handhelds and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level. START + LEFT/RIGHT changes it during a game, as on the Fruit Jam.
 
 # v0.35.1 Release notes
 

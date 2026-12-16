@@ -76,7 +76,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]                = 1,
     [MOPT_FONT_BACK_COLOR]           = 1,
     [MOPT_FRUITJAM_VUMETER]          = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8 || HW_CONFIG == 19),
+    [MOPT_VOLUME_CONTROL]            = FRENS_VOLUME_CONTROL,
     [MOPT_DMG_PALETTE]               = 0,  // Game Boy only
     [MOPT_BORDER_MODE]               = 0,  // Game Boy only
     [MOPT_RAPID_FIRE_ON_A]           = 0,
@@ -624,7 +624,11 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
         }
     }
 #if FRENS_VIDEO_LINE_QUEUE
-    else if (!FRENS_VIDEO_FB_RUNTIME || ln.lb)
+#if FRENS_VIDEO_FB_RUNTIME
+    else if (ln.lb)
+#else
+    else
+#endif
     {
         // A queued line buffer still holds an old line: clear it. A framebuffer row keeps its picture.
         __builtin_memset(currentLineBuf + 32, 0, 512);
@@ -828,12 +832,23 @@ static inline int ProcessAfterFrameIsRendered()
     // Frame rate calculation
     if (settings.flags.displayFrameRate)
     {
-        // calculate fps and round to nearest value (instead of truncating/floor)
-        uint32_t tick_us = Frens::time_us() - start_tick_us;
-        fps = (1000000 - 1) / tick_us + 1;
-        start_tick_us = Frens::time_us();
-        fpsString[0] = '0' + (fps / 10);
-        fpsString[1] = '0' + (fps % 10);
+        // 1-second windowed average, as pico-pcePlus does. A per-frame value jitters by one around
+        // 60 where frames are paced by lines rather than by a vsync (the RP2040 LCDs), and on the
+        // Pico-Eval-Board, which shows the even rows of one frame and the odd rows of the next, the
+        // two values then mix into an unreadable digit.
+        static uint32_t fpsFrames = 0;
+        fpsFrames++;
+        const uint32_t elapsed_us = Frens::time_us() - start_tick_us;
+        if (elapsed_us >= 1000000)
+        {
+            fps = (uint32_t)((fpsFrames * 1000000ull + elapsed_us / 2) / elapsed_us);
+            if (fps > 99)
+                fps = 99; // two digits
+            fpsFrames = 0;
+            start_tick_us = Frens::time_us();
+            fpsString[0] = '0' + (fps / 10);
+            fpsString[1] = '0' + (fps % 10);
+        }
     }
 #if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
     // Poll Wii pad once per frame (function called once per rendered frame)
@@ -1212,16 +1227,16 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             }
             else if (pushed & INPUT_LEFT)
             {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                settings.fruitjamVolumeLevel = std::max(-63, settings.fruitjamVolumeLevel - 1);
-                EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                settings.volumeLevel = std::max(FRENS_VOLUME_MIN, settings.volumeLevel - 1);
+                Frens::setVolume(settings.volumeLevel);
 #endif
             }
             else if (pushed & INPUT_RIGHT)
             {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                settings.fruitjamVolumeLevel = std::min(23, settings.fruitjamVolumeLevel + 1);
-                EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                settings.volumeLevel = std::min(FRENS_VOLUME_MAX, settings.volumeLevel + 1);
+                Frens::setVolume(settings.volumeLevel);
 #endif
             }
         }
@@ -1369,10 +1384,12 @@ int main()
     // skipping the menu entirely) rendered with the wrong scanline settings.
     // It also read flags.scanlineOn, the legacy toggle this port hides and
     // nothing writes any more - screenMode owns scanlines now.
-    scaleMode8_7_ = Frens::applyScreenMode(settings.screenMode);
-    bool showSplash = true;
+    // The screen modes first: on the RP2040 LCD applyScreenMode() asks them whether the picture
+    // is 256 pixels wide (Frens::lcdViewsOffered()).
     g_settings_visibility = g_settings_visibility_sms;
     g_available_screen_modes = g_available_screen_modes_sms;
+    scaleMode8_7_ = Frens::applyScreenMode(settings.screenMode);
+    bool showSplash = true;
 #if HSTX && HSTX_ZOOM
     sms_settings_load();
     menuSetEmulatorOptions(zoomOptions, COUNT_OF(zoomOptions));
