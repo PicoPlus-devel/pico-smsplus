@@ -76,7 +76,7 @@ const int8_t g_settings_visibility_sms[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]                = 1,
     [MOPT_FONT_BACK_COLOR]           = 1,
     [MOPT_FRUITJAM_VUMETER]          = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8 || HW_CONFIG == 19),
+    [MOPT_VOLUME_CONTROL]            = FRENS_VOLUME_CONTROL,
     [MOPT_DMG_PALETTE]               = 0,  // Game Boy only
     [MOPT_BORDER_MODE]               = 0,  // Game Boy only
     [MOPT_RAPID_FIRE_ON_A]           = 0,
@@ -1212,16 +1212,16 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
             }
             else if (pushed & INPUT_LEFT)
             {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                settings.fruitjamVolumeLevel = std::max(-63, settings.fruitjamVolumeLevel - 1);
-                EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                settings.volumeLevel = std::max(FRENS_VOLUME_MIN, settings.volumeLevel - 1);
+                Frens::setVolume(settings.volumeLevel);
 #endif
             }
             else if (pushed & INPUT_RIGHT)
             {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                settings.fruitjamVolumeLevel = std::min(23, settings.fruitjamVolumeLevel + 1);
-                EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                settings.volumeLevel = std::min(FRENS_VOLUME_MAX, settings.volumeLevel + 1);
+                Frens::setVolume(settings.volumeLevel);
 #endif
             }
         }
