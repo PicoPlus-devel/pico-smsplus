@@ -92,7 +92,7 @@ The setting is only present on **HSTX-based RP2350 configurations**, which is wh
 | Olimex RP2040-PICO-PC with a Pico 2 | `picosmsPlus_OlimexPicoPC_arm.uf2` |
 | Pico Computer 3 | `picosmsPlus_PicoComputer3_arm.uf2` |
 | PCB for the Waveshare RP2350-PiZero | `picosmsPlus_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
-| [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) | `picosmsPlus_PicoPocket_arm.uf2` |
+| [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) with a Pico 2 | `picosmsPlus_PicoPocket_arm.uf2` |
 
 On every other configuration — all RP2040 boards, and the RP2350 boards that use the PicoDVI video driver instead of HSTX — the entry does not appear in the settings menu and those games fall back to their PSG soundtrack.
 
@@ -128,7 +128,7 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 
 
 - [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), also with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. See [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
-- The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions; Pico versions coming soon). See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+- The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds, with a Raspberry Pi Pico 2 or a Raspberry Pi Pico. See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
 - [Adafruit Metro RP2350](https://www.adafruit.com/product/6003) or [Adafruit Metro RP2350 with PSRAM](https://www.adafruit.com/product/6267)
 - [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107)
   Use the breadboard config, the Pimoroni Pico DV Demo base, or the [PicoNES PCB](#picones-pcb) v2.6 or v2.8 — these designs have through-holes, so the board can be plugged in on male headers instead of lying flat against the PCB, which the SP/CE connector on its back prevents.
@@ -157,9 +157,9 @@ The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) 
 | <img src="assets/PicoPocket.jpg" height="320" alt="A PicoPocket handheld"> | <img src="assets/PicoPocketRoyale.jpg" height="320" alt="A PicoPocket Royale with the pico-infonesPlus menu on its display"> |
 | Photo: [Megazoid](https://github.com/Megazoids-Hut) | Photo: [Gavin Knight](https://github.com/DynaMight1124) |
 
-The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico or Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. The PicoPocket is also described on [Hackster.io](https://www.hackster.io/megazoid/picopocket-cb00f7). Both use the same file, `picosmsPlus_PicoPocket_arm.uf2`. This file is for the Pico 2 (RP2350) versions of the handhelds. Support for the Pico (RP2040) versions is coming soon.
+The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico or Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. The PicoPocket is also described on [Hackster.io](https://www.hackster.io/megazoid/picopocket-cb00f7). The file depends on the board inside the handheld, not on the model: `picosmsPlus_PicoPocket_arm.uf2` for a Pico 2 (RP2350), or `picosmsPlus_PicoPocketRP2040_arm.uf2` for a Pico (RP2040).
 
-- **Buttons:** B is button 1 and A is button 2. X is START (the Start button of the Game Gear) and Y is SELECT (the Pause button of the Master System), so Y + X opens the settings menu.
+- **Buttons:** B is button 1 and A is button 2. X (top left) is SELECT (the Pause button of the Master System) and Y (top right) is START (the Start button of the Game Gear), so X + Y opens the settings menu.
 - **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
 - **Picture size:** **Game Gear size** and **Master System size** work as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack. *Volume* in the settings menu, or START + LEFT/RIGHT during a game, sets the level.
