@@ -29,16 +29,6 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 
 _Correction (9 December 2026): the first version of these notes said this also fixes red lines flickering in Sonic the Hedgehog. It does not; that is a separate issue and is still open._
 
-# v0.35 Release notes
-
-## What's new
-
-- **Picture size.** On boards with HSTX video, the picture can now be shown larger. Game Gear games: 3x, with the border still around it, or Fit, which fills the height of the screen. Master System and SG-1000 games: Fit, which fills the whole screen. Choose it under Game Gear size and Master System size in the settings menu, or press SELECT + Button1 or SELECT + Button2 during a game. Other boards are unchanged.
-
-## Fixes
-
-- **Master System games in the 224-line mode**, such as Micro Machines, now show the whole picture, centred, on RP2350 boards. Before, 12 lines were cut off and the picture sat too low.
-
 # previous changes
 
 See [HISTORY.md](https://github.com/PicoPlus-devel/pico-smsplus/blob/main/HISTORY.md)
@@ -200,30 +190,3 @@ Extra on RP2350: when a game is loaded a themed bezel/border is shown.
   - PicoNES v2.8, SNES controller ports: [pico_nesPCB_v2.8_SNES_PORTS.zip](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/pico_nesPCB_v2.8_SNES_PORTS.zip)
   - PicoNES Mini (Waveshare RP2040-Zero / RP2350-Zero): [Gerber_PicoNES_Mini_PCB_v2.0.zip](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/Gerber_PicoNES_Mini_PCB_v2.0.zip)
   - PicoNES Micro (Waveshare RP2350-USB-A): [Gerber_PicoNES_Micro_v1.2.zip](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/Gerber_PicoNES_Micro_v1.2.zip)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
