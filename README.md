@@ -482,9 +482,15 @@ Download the metadata pack from the [releases page](https://github.com/PicoPlus-
   - On RP2350 boards the menu keeps the checksums of the games it has read in `/Metadata/SMS/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
   - **RP2350-only**: In-game: A themed bezel is shown. For Game Gear games, **Game Gear bezel** in the settings menu selects the bezel of the game (*Themed*) or a drawing of the Game Gear (*Console*). A Game Gear game without its own bezel always shows the console.
 
-| Master System | Game Gear | 
-| ------------- | --------  |
-| <img width="320" alt="Screenshot 2025-10-19 14-57-33" src="https://github.com/user-attachments/assets/19db1e45-0cda-442f-ac1a-3b54b7ccfa84" /> | <img width="320" alt="Screenshot 2025-10-21 17-04-42" src="https://github.com/user-attachments/assets/8f9bed95-fea8-4ce8-aa1c-edcbeacb1945" /> |
+| Master System | SG-1000 |
+| ------------- | ------- |
+| <img src="assets/screenshots/bezel_sms.png" width="320" alt="Sonic The Hedgehog 2 for the Master System with its bezel"> | <img src="assets/screenshots/bezel_sg.png" width="320" alt="Bomb Jack for the SG-1000 with its bezel"> |
+
+| Game Gear, Themed | Game Gear, Console |
+| ----------------- | ------------------ |
+| <img src="assets/screenshots/bezel_gg.png" width="320" alt="Aladdin for the Game Gear with its bezel"> | <img src="assets/screenshots/bezel_console.png" width="320" alt="Aladdin in a drawing of the Game Gear"> |
+
+The bezels of the pack are made by `tools/mkbezels.py`, from the sources listed under [Credits](#credits). A description is at the top of that file.
 
 
 ***
@@ -533,7 +539,8 @@ This emulator is other people's work brought together on a Pico.
 
 - The **PicoNES PCB** was designed by **John Edgar Park** ([@johnedgarpark](https://twitter.com/johnedgarpark)).
 - The **PicoNES Mini** and **PicoNES Micro** PCBs, and the 3D-printed cases for all of them, were designed by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)).
-- The [metadata pack](#using-metadata) — the box art, game info and themed borders/bezels on the SD card — was put together by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)).
+- The [metadata pack](#using-metadata) — the box art, game info and themed borders/bezels on the SD card — was put together by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)). The bezels were renewed for v0.37. Those for the Master System and Game Gear still use the artwork of Gavin's bezels where a game had one.
+- The logos on the bezels, and the box art used for the other bezels, come from [libretro-thumbnails](https://github.com/libretro-thumbnails). The names and checksums of the games come from [No-Intro](https://no-intro.org/) by way of [libretro-database](https://github.com/libretro/libretro-database), and [IGDB](https://www.igdb.com/) was used to find the different versions of a game.
 - **Murmulator M1 and M2** support was contributed by [@javavi](https://github.com/javavi).
 - **Olimex RP2040-PICO-PC** support, including sound through its audio jack, was contributed by [DnCraptor](https://github.com/DnCraptor).
 - **Pico Computer 3** support was contributed by [@javavi](https://github.com/javavi).
@@ -544,7 +551,7 @@ This emulator is other people's work brought together on a Pico.
 
 - **pico-smsplus** — the port to the Pico, the menu, the settings screen and the board support — is by **Frank Hoedemakers** ([@fhoedemakers](https://github.com/fhoedemakers)).
 - The menu, settings, controller handling and board configurations are shared with [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus) and the other emulators in the family through [pico_shared](https://github.com/PicoPlus-devel/pico_shared).
-- Part of the code and documentation, including the graphical menu with the picture and the tune of its splash screen, and the drawing of the Game Gear around the picture, was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
+- Part of the code and documentation, including the graphical menu with the picture and the tune of its splash screen, the drawing of the Game Gear around the picture, and the tool that makes the bezels of the metadata pack, was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
 
 ***
 

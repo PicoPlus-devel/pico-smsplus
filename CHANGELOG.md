@@ -23,6 +23,7 @@ Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical me
 - **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
 - **Splash screen.** A new splash screen, with a short 8-bit tune.
 - **Game Gear bezel.** This new setting selects what is shown around a Game Gear game: the bezel of the game itself (Themed) or a drawing of the Game Gear (Console). Until now the console was only shown for games without a bezel of their own. The drawing of the Game Gear is new as well.
+- **New bezels.** The [metadata pack](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) has new bezels for Master System, Game Gear and SG-1000 games. They fill the whole screen around the game and show its logo, and more than 100 games that had no bezel now have one. To get them, download the pack again and copy it over the old one on the SD card.
 
 The settings menu also has a new option *Reboot*, on all boards.
 
