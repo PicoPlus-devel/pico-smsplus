@@ -326,7 +326,7 @@ Gamepad buttons:
 
 On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
 
-- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a placeholder with the name and size of the game is shown.
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
 - The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
 - The colors are selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. RP2040 boards have *Menu Font Color* and *Menu Font Back Color* instead.
 - A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune.
@@ -374,6 +374,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Only on boards with such an output, for example the Pimoroni Pico DV Demo Base, the Fruit Jam and the Murmulator. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
 | Game Gear bezel | What is shown around a Game Gear game: the bezel of the game from the [metadata pack](#using-metadata) (Themed) or a drawing of the Game Gear (Console). RP2350 boards only. |
 | Theme | Colors of the [graphical menu](#graphical-menu-rp2350): Dark, Light or NES grey. RP2350 boards only. |
+| Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 boards only, not available in-game. |
 | Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. RP2040 boards only. |
 | Overscan fix in menu | For TVs that cut off the edges of the picture. **Off** (default), **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed. It applies to the menus only, not to the game picture. |
 | Fruit Jam VU Meter | Fruit Jam only. |
@@ -381,6 +382,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Button Layout | The buttons a game uses as the Master System's button 1 and 2. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
 | YM2413 FM | FM sound for the Japanese Master System games that use it. Off by default. HSTX boards only. Changing it reboots the board to switch the processor clock, also when changed in-game, so change it from the main menu. See [YM2413 FM sound](#ym2413-fm-sound). |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
+| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present when running under pico-bootLoader, where **Return to boot loader** does the same. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
 | USB drive mode | Show the SD card on a computer as a USB drive, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode). Menu only, not available in-game. |
 
@@ -471,7 +473,7 @@ You can easily convert MP3 files to WAV using [Audacity](https://www.audacitytea
 Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) It contains box art, game info and themed borders/bezels for many Master System, Game Gear and SG-1000 games. The metadata is used in the menu to show box art and game info when a rom is selected.  When the screensaver is started, random box art is shown. Extra on RP2350 boards: When in-game, themed borders/bezels are shown around the game screen.
 
 - Download pack [here](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip).  
-  - Extract the zip contents to the **root of the SD card**.  
+  - Extract the zip contents to the **root of the SD card**. Use a card reader for this: the pack consists of thousands of small files, and copying them in [USB drive mode](#usb-drive-mode) takes a very long time.  
   - In the menu:  
     - Highlight a game and press **START** → show cover art and metadata.  
     - The full description: on RP2350 boards UP/DOWN scrolls it by a line and LEFT/RIGHT by a page, on RP2040 boards **SELECT** shows it.
