@@ -318,7 +318,18 @@ Gamepad buttons:
 - Button1 : Back to parent folder.
 - Button3 : Open the [recently played list](#recently-played-games).
 - START: Show metadata and box art (when available). 
-- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanlines, framerate display, menu colors and other board specific settings. Settings can also be changed in-game by pressing some button combinations as explained below. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
+- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanlines, framerate display, the colors of the menu and other board specific settings. Settings can also be changed in-game by pressing some button combinations as explained below. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
+
+### Graphical menu (RP2350)
+
+![The graphical menu: list of games, game information, settings during a game and splash screen](assets/screenshots/menu.png)
+
+On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
+
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a placeholder with the name and size of the game is shown.
+- The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
+- The colors are selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. RP2040 boards have *Menu Font Color* and *Menu Font Back Color* instead.
+- A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune.
 
 ## Recently played games
 
@@ -361,7 +372,9 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Framerate Overlay | Show the frames per second on screen. |
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Only on boards with such an output, for example the Pimoroni Pico DV Demo Base, the Fruit Jam and the Murmulator. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
-| Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. |
+| Game Gear bezel | What is shown around a Game Gear game: the bezel of the game from the [metadata pack](#using-metadata) (Themed) or a drawing of the Game Gear (Console). RP2350 boards only. |
+| Theme | Colors of the [graphical menu](#graphical-menu-rp2350): Dark, Light or NES grey. RP2350 boards only. |
+| Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. RP2040 boards only. |
 | Overscan fix in menu | For TVs that cut off the edges of the picture. **Off** (default), **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed. It applies to the menus only, not to the game picture. |
 | Fruit Jam VU Meter | Fruit Jam only. |
 | Volume | Volume of the speaker or audio jack (-63 to +23 dB); START + LEFT/RIGHT changes it during a game. A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
@@ -415,7 +428,6 @@ Gamepad buttons:
 - **Fruit Jam Only** 
   - Plugging in headphones mutes the built-in speaker; unplugging them turns it back on.
   - pushbutton 2 (on board) or SELECT + RIGHT: Toggles the VU meter on or off. (NeoPixel LEDs light up in sync with the music rhythm)
-- **RP2350 with PSRAM only**: Record about 30 seconds of audio by pressing START to pause the game and then START + BUTTON1. Audio is recorded to **/soundrecorder.wav** on the SD-card.
 - **Genesis Mini Controller**: When using a Genesis Mini 3 button controller, press C for SELECT. On the 8-button Genesis controllers, MODE acts as SELECT.
 - **USB-keyboard**: When using an USB-Keyboard
   - Cursor keys: up, down, left, right
@@ -462,10 +474,11 @@ Download the metadata pack from the [releases page](https://github.com/PicoPlus-
   - Extract the zip contents to the **root of the SD card**.  
   - In the menu:  
     - Highlight a game and press **START** → show cover art and metadata.  
-    - Press **SELECT** → show full game description.  
+    - The full description: on RP2350 boards UP/DOWN scrolls it by a line and LEFT/RIGHT by a page, on RP2040 boards **SELECT** shows it.
     - Press **Button1** → return to menu.  
     - Press **START** or **Button2** → start the game.
-  - **RP2350-only**: In-game: A themed bezel is shown:
+  - On RP2350 boards the menu keeps the checksums of the games it has read in `/Metadata/SMS/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
+  - **RP2350-only**: In-game: A themed bezel is shown. For Game Gear games, **Game Gear bezel** in the settings menu selects the bezel of the game (*Themed*) or a drawing of the Game Gear (*Console*). A Game Gear game without its own bezel always shows the console.
 
 | Master System | Game Gear | 
 | ------------- | --------  |
@@ -529,7 +542,7 @@ This emulator is other people's work brought together on a Pico.
 
 - **pico-smsplus** — the port to the Pico, the menu, the settings screen and the board support — is by **Frank Hoedemakers** ([@fhoedemakers](https://github.com/fhoedemakers)).
 - The menu, settings, controller handling and board configurations are shared with [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus) and the other emulators in the family through [pico_shared](https://github.com/PicoPlus-devel/pico_shared).
-- Part of the code and documentation was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
+- Part of the code and documentation, including the graphical menu with the picture and the tune of its splash screen, and the drawing of the Game Gear around the picture, was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
 
 ***
 

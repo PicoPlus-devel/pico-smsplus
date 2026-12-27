@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> **v0.36** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds and a *Button Layout* setting, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+> **v0.37** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 # General Info
 
@@ -11,6 +11,29 @@ Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck 
 
 For board-by-board wiring, supported display modes and more refer to the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). The set of supported boards and their pinouts is identical between the two projects.
 
+# v0.37 Release notes
+
+## What's new
+
+Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
+
+- **Game list.** The box art, genre, year, developer, rating and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) on the SD card.
+- **Game information.** START shows the box art with the full description, which can now be scrolled.
+- **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The save states, the recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
+- **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
+- **Splash screen.** A new splash screen, with a short 8-bit tune.
+- **Game Gear bezel.** This new setting selects what is shown around a Game Gear game: the bezel of the game itself (Themed) or a drawing of the Game Gear (Console). Until now the console was only shown for games without a bezel of their own. The drawing of the Game Gear is new as well.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-smsplus/blob/main/README.md#graphical-menu-rp2350).
+
+## Fixes
+
+- **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
+- The message for a game that does not fit in flash memory showed wrong numbers.
+- PicoPocket: the speaker no longer pops when sound starts and stops.
+- RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
+- The button combination for recording sound has been removed. It never recorded anything.
+
 # v0.36 Release notes
 
 ## What's new
@@ -20,14 +43,6 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 - **Button layout.** Button 1 and button 2 changed places: button 1 is now NES B (on a SNES, Xbox or PlayStation controller the bottom button) and button 2 NES A (the right button), so a NES controller has button 1 on the left, as the Master System controller does. The new *Button Layout* setting, as in pico-infonesPlus, plays them on the left and bottom button of a controller with four face buttons instead (SNES: Y and B).
 - **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the PicoPocket handhelds and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level. START + LEFT/RIGHT changes it during a game, as on the Fruit Jam.
-
-# v0.35.1 Release notes
-
-## Fixes
-
-- **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
-
-_Correction (9 December 2026): the first version of these notes said this also fixes red lines flickering in Sonic the Hedgehog. It does not; that is a separate issue and is still open._
 
 # previous changes
 

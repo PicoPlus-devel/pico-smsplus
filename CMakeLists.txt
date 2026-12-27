@@ -75,6 +75,9 @@ add_executable(${projectname}
     EmuOverlay555.c
     state.cpp
 )
+if(NOT PICO_PLATFORM STREQUAL "rp2040")
+    target_sources(${projectname} PRIVATE splash_gfx.cpp) # the splash of the graphical menu
+endif()
 
 pico_set_program_name(${projectname} "${projectname}")
 pico_set_program_version(${projectname} "0.1")
@@ -296,6 +299,7 @@ PRIVATE
 add_subdirectory(smsplus)
 add_subdirectory(pico_lib/dvi)
 add_subdirectory(pico_lib/util)
+set(FRENS_GFX_MENU 1) # the graphical menu, on the RP2350 (pico_shared/menu_gfx.h)
 add_subdirectory(pico_shared)
 add_subdirectory(tusb_xinput xinput_host)
 target_link_options(${projectname} PRIVATE -Xlinker --print-memory-usage --data-sections)

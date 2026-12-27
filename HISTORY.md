@@ -1,5 +1,13 @@
 # History of changes
 
+# v0.35.1 Release notes
+
+## Fixes
+
+- **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
+
+_Correction (9 December 2026): the first version of these notes said this also fixes red lines flickering in Sonic the Hedgehog. It does not; that is a separate issue and is still open._
+
 # v0.35 Release notes
 
 ## What's new
