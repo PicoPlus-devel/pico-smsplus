@@ -147,10 +147,10 @@ const uint8_t g_available_screen_modes_sms[] = {
 // indexes into the tables of names, and what the file holds
 static int ggZoom = GG_ZOOM_DEFAULT, smsZoom = SMS_ZOOM_DEFAULT;
 static int ggZoomSaved = GG_ZOOM_DEFAULT, smsZoomSaved = SMS_ZOOM_DEFAULT;
-// Around a Game Gear picture: the bezel of the game from the metadata pack (a game without one
-// gets the console), or always the drawing of the console
-enum { GG_BEZEL_THEMED, GG_BEZEL_CONSOLE };
-static const char *const ggBezelNames[] = {"Themed", "Console"};
+// Around the picture: the bezel of the game from the metadata pack (a Game Gear game without one
+// gets the console), for a Game Gear game always the drawing of the console, or nothing
+enum { GG_BEZEL_THEMED, GG_BEZEL_CONSOLE, GG_BEZEL_OFF };
+static const char *const ggBezelNames[] = {"Game-Specific", "Game Gear Console", "Off"};
 static int ggBezel = GG_BEZEL_THEMED, ggBezelSaved = GG_BEZEL_THEMED;
 
 static void sms_settings_save()
@@ -161,18 +161,19 @@ static void sms_settings_save()
     }
     char text[48];
     int n = snprintf(text, sizeof(text), "gg_zoom=%d\nsms_zoom=%d\ngg_bezel=%d\n", ggZoom, smsZoom, ggBezel);
-    FIL fil;
+    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL)); // too large for the stack, below the menu
     UINT bw;
-    if (f_open(&fil, SMS_SETTINGS_FILE, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
+    if (f_open(fil, SMS_SETTINGS_FILE, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
     {
-        if (f_write(&fil, text, n, &bw) == FR_OK && bw == (UINT)n)
+        if (f_write(fil, text, n, &bw) == FR_OK && bw == (UINT)n)
         {
             ggZoomSaved = ggZoom;
             smsZoomSaved = smsZoom;
             ggBezelSaved = ggBezel;
         }
-        f_close(&fil);
+        f_close(fil);
     }
+    Frens::f_free(fil);
 }
 
 // "key=<digit>" at the start of line, below `count`: the digit, else -1
@@ -188,15 +189,17 @@ static int settingDigit(const char *line, const char *key, int count)
 
 static void sms_settings_load()
 {
-    FIL fil;
+    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
     char text[128];
     UINT n = 0;
-    if (f_open(&fil, SMS_SETTINGS_FILE, FA_READ) != FR_OK)
+    if (f_open(fil, SMS_SETTINGS_FILE, FA_READ) != FR_OK)
     {
+        Frens::f_free(fil);
         return;
     }
-    f_read(&fil, text, sizeof(text) - 1, &n);
-    f_close(&fil);
+    f_read(fil, text, sizeof(text) - 1, &n);
+    f_close(fil);
+    Frens::f_free(fil);
     text[n] = 0;
     // By hand rather than with sscanf, which would pull in newlib's scanf and
     // locale: about 20 KB of flash and 364 bytes of SRAM for three digits.
@@ -270,7 +273,7 @@ static bool zoom224 = false;                  // the window set for the 224-line
 // picture fills the screen when magnified, so there it stays in the picture.
 #define FPSLEFTMARGIN_ZOOMED 8
 static int fpsLeftMargin = FPSLEFTMARGIN;
-// The LCD (FRENS_LCD) shows only the magnified picture, without the bezel, so there a magnified
+// The LCD (FRENS_LCD) gets the bezel beside it once, not with every frame, so there a magnified
 // Game Gear picture gets the frame rate in its top left corner.
 static int fpsTop = FPSSTART;
 
@@ -350,7 +353,7 @@ static const MenuEmulatorOption smsOptions[] = {
     {"Master System size", "Normal or Fit, also SG-1000 (Select+B1)", COUNT_OF(smsZoomModes), smsZoomNames,
      SMS_ZOOM_DEFAULT, opt_sms_zoom_get, opt_sms_zoom_set},
 #endif
-    {"Game Gear bezel", "Of the game itself, or the console", COUNT_OF(ggBezelNames), ggBezelNames,
+    {"Border", "Console is for Game Gear games only", COUNT_OF(ggBezelNames), ggBezelNames,
      GG_BEZEL_THEMED, opt_gg_bezel_get, opt_gg_bezel_set},
 };
 #endif
@@ -811,6 +814,11 @@ void loadoverlay()
     static const char *borderdirs = "ABCDEFGHIJKLMNOPQRSTUVWY";
     static char PATH[FF_MAX_LFN + 1];
     static char CHOSEN[FF_MAX_LFN + 1];
+    if (ggBezel == GG_BEZEL_OFF)
+    {
+        Frens::clearOverLay();
+        return;
+    }
     // only Game Gear has default overlay
     char *overlay = (cartType == TYPE_GG) ?
 #if !HSTX
@@ -929,13 +937,13 @@ static inline int ProcessAfterFrameIsRendered()
         {
             reset = resetGame = true;
         }
-        loadoverlay();
 #if HSTX && HSTX_ZOOM
         if (!reset && !loadSaveStateMenu)
         {
             applyZoom(true); // back in the game, at the size chosen in the menu
         }
 #endif
+        loadoverlay(); // at the size of the game already
     }
     if (loadSaveStateMenu)
     {
@@ -966,13 +974,13 @@ static inline int ProcessAfterFrameIsRendered()
                 reset = true;
             };
             loadSaveStateMenu = false;
-             loadoverlay();
 #if HSTX && HSTX_ZOOM
             if (!reset)
             {
                 applyZoom(true);
             }
 #endif
+            loadoverlay();
         }
 
     }
@@ -1303,6 +1311,20 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
     }
 }
 //static DWORD *OLD_Pad1 = nullptr;
+// The size before the bezel, so that the bezel does not show at another size first. Not part of
+// process(), which is in SRAM.
+static void __attribute__((noinline)) startPicture()
+{
+#if HSTX
+    memset(Frens::Video::fbBase(), 0, SCREENWIDTH * SCREENHEIGHT * sizeof(WORD));
+#endif
+#if HSTX && HSTX_ZOOM
+    applyZoom(true);
+#endif
+    loadoverlay();
+    Frens::PaceFrames60fps(true); // loading took time
+}
+
 void in_ram(process)(void)
 {
 
@@ -1319,9 +1341,7 @@ void in_ram(process)(void)
 #if PICO_RP2350
     shown224 = false;
 #endif
-#if HSTX && HSTX_ZOOM
-    applyZoom(true);
-#endif
+    startPicture();
     while (reset == false)
     {
         processinput(&pdwPad1, &pdwPad2, &pdwSystem, false, nullptr);
@@ -1542,7 +1562,6 @@ int main()
                 printf("Feeding blank frames for display sync...\n");
                 menuPumpBlankFrames(180);
             }
-            loadoverlay();
             Frens::PaceFrames60fps(true); 
             process();
             system_shutdown();

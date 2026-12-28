@@ -145,7 +145,7 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 
 The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
 
-- Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. An enlarged Game Gear game is shown without the border around it, and the frame rate is then shown in the top left corner of the game picture.
+- Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. The border remains visible beside an enlarged Game Gear game, and the frame rate is then shown in the top left corner of the game picture.
 - Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam.
 - The touch screen and the buttons of the Touch Deck are not used.
 - The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
@@ -328,6 +328,7 @@ On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the 
 
 - The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
 - The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Quit game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board asks for confirmation first.
 - The colors are selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. RP2040 boards have *Menu Font Color* and *Menu Font Back Color* instead.
 - The picture of the splash screen shows games playing on the television and the Game Gear: the title screens and a few seconds of the games, repeated for as long as the splash screen is shown.
 - A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. After that the title changes color. The menu then opens as a circle from the firework. On HDMI and DVI the tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu.
@@ -374,7 +375,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Framerate Overlay | Show the frames per second on screen. |
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Only on boards with such an output, for example the Pimoroni Pico DV Demo Base, the Fruit Jam and the Murmulator. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
-| Game Gear bezel | What is shown around a Game Gear game: the bezel of the game from the [metadata pack](#using-metadata) (Themed) or a drawing of the Game Gear (Console). RP2350 boards only. |
+| Border | What is shown around the game: the bezel of the game from the [metadata pack](#using-metadata) (Game-Specific), a drawing of the Game Gear (Game Gear Console, for Game Gear games only) or nothing (Off). RP2350 boards only. |
 | Theme | Colors of the [graphical menu](#graphical-menu-rp2350): Dark, Light or NES grey. RP2350 boards only. |
 | Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 boards only, not available in-game. |
 | Startup tune | Play a short tune with the splash screen. On by default. RP2350 boards only. |
@@ -392,7 +393,7 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present when running under pico-bootLoader, where **Return to boot loader** does the same. |
 
 > [!NOTE]
-> Changes are only applied when you select **SAVE**. **CANCEL** or Button1 discards them, **DEFAULT** restores the default values. Press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row.
+> In the graphical menu of RP2350 boards, changes are saved when the settings are closed, see [Graphical menu](#graphical-menu-rp2350). In the text menu of RP2040 boards, changes are only applied when you select **SAVE**. **CANCEL** or Button1 discards them, **DEFAULT** restores the default values. Press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row.
 
 ## USB drive mode
 
@@ -485,7 +486,7 @@ Download the metadata pack from the [releases page](https://github.com/PicoPlus-
     - Press **Button1** → return to menu.  
     - Press **START** or **Button2** → start the game.
   - On RP2350 boards the menu keeps the checksums of the games it has read in `/Metadata/SMS/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
-  - **RP2350-only**: In-game: A themed bezel is shown. For Game Gear games, **Game Gear bezel** in the settings menu selects the bezel of the game (*Themed*) or a drawing of the Game Gear (*Console*). A Game Gear game without its own bezel always shows the console.
+  - **RP2350-only**: In-game: A themed bezel is shown. **Border** in the settings menu selects the bezel of the game (*Game-Specific*), for Game Gear games a drawing of the Game Gear (*Game Gear Console*), or no bezel (*Off*). With *Game-Specific*, a Game Gear game without its own bezel shows the console.
 
 | Master System | SG-1000 |
 | ------------- | ------- |
