@@ -22,6 +22,7 @@ void splashPage(MenuGfx::Splash &page)
         {"3D case, art & metadata", "DynaMight"},
     };
     page.picture = &splashPicture;
+    page.clip = &splashPictureClip;
     page.title = "Pico-SMS+";
     page.subtitle = "Master System/Game Gear";
     page.credits = credits;

@@ -21,17 +21,18 @@ Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical me
 - **Game information.** START shows the box art with the full description, which can now be scrolled.
 - **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The save states, the recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
 - **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
-- **Splash screen.** A new splash screen, with a short 8-bit tune. *Startup tune* in the settings menu turns it off.
+- **Splash screen.** A new splash screen, with games playing on the television and the Game Gear, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
 - **Game Gear bezel.** This new setting selects what is shown around a Game Gear game: the bezel of the game itself (Themed) or a drawing of the Game Gear (Console). Until now the console was only shown for games without a bezel of their own. The drawing of the Game Gear is new as well.
 - **New bezels.** The [metadata pack](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) has new bezels for Master System, Game Gear and SG-1000 games. They fill the whole screen around the game and show its logo, and more than 100 games that had no bezel now have one. To get them, download the pack again and copy it over the old one on the SD card.
 
-The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory and in PSRAM, and a QR code with the link to GitHub.
+The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory, in SRAM and in PSRAM, and a QR code with the link to GitHub.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-smsplus/blob/main/README.md#graphical-menu-rp2350).
 
 ## Fixes
 
+- **Xbox One and Xbox 360 controllers.** The menu showed the names of the A and B buttons the wrong way round.
 - **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
 - PicoPocket: the speaker no longer pops when sound starts and stops.
