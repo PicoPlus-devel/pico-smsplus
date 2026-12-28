@@ -175,6 +175,11 @@ if (NOT PICO_PLATFORM STREQUAL "rp2040"
     )
 endif()
 
+# HSTX: how full the HDMI sound queue may get, in packets of 4 samples; samples beyond that are
+# dropped. The default of 200 leaves a frame's 735 samples a reserve of 0.7 ms, this one 2.5 ms
+# (Frens::soundFrameSamples()). The queue has 256 entries either way: no memory.
+target_compile_definitions(${projectname} PRIVATE HSTX_AUDIO_DI_HIGH_WATERMARK=240)
+
 # ---------------------------------------------------------------------------
 # USB drive mode: the "USB drive mode" entry in the settings menu shows the SD
 # card on a PC as a mass storage device. The device stack is started when that

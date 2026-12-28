@@ -430,11 +430,13 @@ static inline void psg_postprocess(short raw_l, short raw_r,
 static void inline processaudioPerFrameDisplay()
 {
     int i = 0;
-    Frens::Video::audioWrite(snd.bufsize, [&](int &l, int &r) __attribute__((always_inline))
+    const int made = snd.bufsize;
+    const int count = Frens::soundFrameSamples(made, false);
+    Frens::Video::audioWrite(count, [&](int &l, int &r) __attribute__((always_inline))
     {
+        const int from = i++ * made / count;
         short ol, or_;
-        psg_postprocess(snd.buffer[0][i], snd.buffer[1][i], &ol, &or_);
-        ++i;
+        psg_postprocess(snd.buffer[0][from], snd.buffer[1][from], &ol, &or_);
         l = ol;
         r = or_;
 #if ENABLE_VU_METER
@@ -447,10 +449,13 @@ static void inline processaudioPerFrameDisplay()
 }
 static void inline processaudioPerFrameI2S()
 {
-    for (int i = 0; i < snd.bufsize; i++)
+    const int made = snd.bufsize;
+    const int count = Frens::soundFrameSamples(made, true);
+    for (int i = 0; i < count; i++)
     {
-        short l = snd.buffer[0][i];
-        short r = snd.buffer[1][i];
+        const int from = i * made / count;
+        short l = snd.buffer[0][from];
+        short r = snd.buffer[1][from];
         short ol, or_;
         psg_postprocess(l, r, &ol, &or_);
         /* I2S DAC feeds an amp/headphone directly with no downstream volume
@@ -861,10 +866,27 @@ void loadoverlay()
 #endif
 }
 
+// The sound of the frame that was just emulated
+static void inline sendAudioFrame()
+{
+#if EXT_AUDIO_IS_ENABLED
+    if (settings.flags.useExtAudio == 1 || Frens::isHeadPhoneJackConnected())
+    {
+        processaudioPerFrameI2S();
+        return;
+    }
+#endif
+    processaudioPerFrameDisplay();
+}
+
 static inline int ProcessAfterFrameIsRendered()
 {
     Frens::pollHeadPhoneJack();
-    Frens::PaceFrames60fps(false);
+    // A frame per picture: 60 Hz, a real NTSC console runs at 59.92.
+    Frens::PaceFrames60fps(false, false, true);
+#if HSTX
+    sendAudioFrame(); // at the same moment of every frame: see Frens::soundFrameSamples()
+#endif
     //Frens::waitForVSync();
 #if NES_PIN_CLK != -1
     nespad_read_start();
@@ -1350,15 +1372,9 @@ void in_ram(process)(void)
         sms.use_fm = HSTX && settings.flags.useFM;
 #endif
         sms_frame(0);
-#if EXT_AUDIO_IS_ENABLED
-        if (settings.flags.useExtAudio == 1 || Frens::isHeadPhoneJackConnected())
-        {
-            processaudioPerFrameI2S();
-        } else
+#if !HSTX
+        sendAudioFrame();
 #endif
-        {
-            processaudioPerFrameDisplay();
-        }
         ProcessAfterFrameIsRendered();
     }
 #if HSTX && HSTX_ZOOM
