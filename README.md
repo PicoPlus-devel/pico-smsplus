@@ -31,10 +31,10 @@ Click on image below to see a demo video.
 ***
 ## RP2040 notes
 
-**The emulator works very well on the Pico 2/RP2350. On the Pico/RP2040, some games may not run at full speed or at all. (like afterburner).**
+**The emulator works very well on the Pico 2/RP2350. On the Pico/RP2040, some games may not run at full speed or at all.**
 
 >[!WARNING] 
-> On Pico/RP2040, some games show red flashing between screens. This can be occasionally or severe depending on the game. If you are sensitive for this, or experience health issues while playing those games, please stop playing immediately.
+> On Pico/RP2040 with HDMI, the picture can turn black for a moment, for example when a game starts or when the settings menu is opened. Some games may show this more often. If you are sensitive for this, or experience health issues while playing those games, please stop playing immediately.
 
 ***
 

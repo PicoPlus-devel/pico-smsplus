@@ -669,6 +669,13 @@ extern "C" void in_ram(sms_render_line)(int line, const uint8_t *buffer)
         {
             sbuffer[i - screenCropX] = palette444[(buffer[i + BMP_X_OFFSET]) & 31];
         }
+#if FRENS_VIDEO_PICODVI && !FRENS_VIDEO_FB_RUNTIME
+        if (IS_GG)
+        {
+            // The frame rate is beside a Game Gear picture, and this buffer may have had it: wipe it
+            __builtin_memset(currentLineBuf + fpsLeftMargin, 0, 2 * 8 * sizeof(WORD));
+        }
+#endif
     }
 #if FRENS_VIDEO_LINE_QUEUE
 #if FRENS_VIDEO_FB_RUNTIME

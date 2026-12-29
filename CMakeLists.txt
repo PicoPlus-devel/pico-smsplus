@@ -93,6 +93,16 @@ pico_set_program_version(${projectname} "0.1")
 pico_enable_stdio_usb(${projectname} 0)
 
 # ---------------------------------------------------------------------------
+# PicoDVI on the RP2040: how many lines of the picture can be ready before the display needs them,
+# 640 bytes each. A frame takes less time than the display gives it, but some parts of it take
+# more: with the default of 5 lines After Burner lost 8 frames in 40 seconds, and it uses up to 45.
+# With an RP2350 the game is drawn in a framebuffer.
+# ---------------------------------------------------------------------------
+if(PICO_PLATFORM STREQUAL "rp2040")
+    target_compile_definitions(${projectname} PRIVATE DVI_N_LINE_BUFFERS=56)
+endif()
+
+# ---------------------------------------------------------------------------
 # What family_configure_target() used to do for us, inlined:
 #   * RP2040-E5 USB device enumeration fix
 #   * Silence harmless warnings from TinyUSB / pico-pio-usb sources
