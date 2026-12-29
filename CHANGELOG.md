@@ -25,6 +25,7 @@ Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical me
 - **Splash screen.** A new splash screen, with games playing on the television and the Game Gear, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
 - **Border.** This new setting selects what is shown around a game: the bezel of the game itself, for Game Gear games a drawing of the Game Gear, or nothing (*Off*). Until now the console was only shown for games without a bezel of their own. The drawing of the Game Gear is new as well.
+- **Bezels for Game Gear size 3x and Fit** (boards with HSTX video, and LCD screens on RP2350 boards). The narrow space beside a game at these sizes now shows a bezel that fits there: the artwork of the game's bezel, without the logos that were cut off, or the front of a Game Gear from the set that Gavin Knight made for 4:3 screens. On LCD screens this space was black.
 - **New bezels.** The [metadata pack](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) has new bezels for Master System, Game Gear and SG-1000 games. They fill the whole screen around the game and show its logo, and more than 100 games that had no bezel now have one. To get them, download the pack again and copy it over the old one on the SD card.
 
 The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory, in SRAM and in PSRAM, and a QR code with the link to GitHub.
@@ -46,7 +47,7 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-smsplus/blob/main/RE
 - PicoPocket with a Pico 2: the sound no longer drops out for a moment every few seconds.
 - RP2350 boards: the sound of a game, or of a WAV file played in the menu, no longer has a very short gap every six seconds.
 - PicoPocket: the controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
-- LCD screens on RP2350 boards: the bezel stays visible beside an enlarged Game Gear picture, and no longer appears at another size for a moment when a game starts.
+- LCD screens on RP2350 boards: the bezel no longer appears at another size for a moment when a game starts.
 - RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
 - The button combination for recording sound has been removed. It never recorded anything.
 - The screen saver never showed about one in sixteen of the box art pictures.

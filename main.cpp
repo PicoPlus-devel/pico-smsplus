@@ -44,6 +44,10 @@ static char fpsString[3] = "00";
 #if PICO_RP2350
 extern const unsigned char EmuOverlay_444[];
 extern const unsigned char EmuOverlay_555[];
+#if HSTX && HSTX_ZOOM
+#include "side_bezel.h"
+extern "C" const side_bezel_t SideBezelGG;
+#endif
 #endif
 // DVI Note: When using framebuffer or render audio per frame, AUDIOBUFFERSIZE must be increased to 1024
 // #if PICO_RP2350
@@ -869,7 +873,12 @@ void loadoverlay()
     // }
     const bool console = overlay && ggBezel == GG_BEZEL_CONSOLE;
     printf("Loading bezel: %s\n", console ? "Game Gear console" : CHOSEN);
+#if HSTX && HSTX_ZOOM
+    // SideBezelGG: beside a magnified Game Gear picture, in place of overlay
+    Frens::loadOverLay(console ? nullptr : CHOSEN, overlay, overlay ? &SideBezelGG : nullptr);
+#else
     Frens::loadOverLay(console ? nullptr : CHOSEN, overlay);
+#endif
 #endif
 }
 
@@ -1014,21 +1023,23 @@ static inline int ProcessAfterFrameIsRendered()
 
     }
 #if PICO_RP2350
-    // A Master System game left the 224-line mode. With render_full_224 its
-    // picture covered rows 8..231, so bring back the bezel around the 192 lines.
-    const bool is224 = render_full_224 && cartType != TYPE_GG && IS_224_MODE;
-    if (shown224 && !is224)
-    {
-        loadoverlay();
-    }
-    shown224 = is224;
-#endif
+    bool newBezel = false;
 #if HSTX && HSTX_ZOOM
     // A Master System game switched to or from the 224-line mode: move the window
     if (zoomOn && cartType != TYPE_GG && smsZoomModes[smsZoom] != HSTX_ZOOM_OFF && IS_224_MODE != zoom224)
     {
         applyZoom(true);
+        newBezel = true; // it depends on the size
     }
+#endif
+    // A Master System game left the 224-line mode. With render_full_224 its
+    // picture covered rows 8..231, so bring back the bezel around the 192 lines.
+    const bool is224 = render_full_224 && cartType != TYPE_GG && IS_224_MODE;
+    if (newBezel || (shown224 && !is224))
+    {
+        loadoverlay();
+    }
+    shown224 = is224;
 #endif
     return count;
 }
@@ -1258,9 +1269,9 @@ void processinput(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem, bool ignorep
                 const int count = gg ? COUNT_OF(ggZoomModes) : COUNT_OF(smsZoomModes);
                 choice = (choice + ((pushed & INPUT_BUTTON1) ? 1 : count - 1)) % count;
                 applyZoom(true);
-                if (gg && settings.flags.displayFrameRate)
+                if (gg || zoom224)
                 {
-                    loadoverlay(); // wipe the frame rate digits at their old position
+                    loadoverlay(); // wipe the frame rate digits at their old position; the bezel depends on the size
                 }
             }
 #endif

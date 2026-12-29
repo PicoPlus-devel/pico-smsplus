@@ -184,6 +184,8 @@ if (NOT PICO_PLATFORM STREQUAL "rp2040"
         HSTX_ZOOM_WITH_5_2=1
         HSTX_ZOOM_WITH_15_7=1
     )
+    # The bezel beside a magnified picture
+    target_sources(${projectname} PRIVATE SideBezelGG.c)
 endif()
 
 # HSTX: how full the HDMI sound queue may get, in packets of 4 samples; samples beyond that are
