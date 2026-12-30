@@ -522,7 +522,7 @@ This emulator is other people's work brought together on a Pico.
 - [SMS Plus](https://segaretro.org/SMS_Plus) by **Charles MacDonald** — the Sega Master System and Game Gear emulator core this project is built on.
 - The SG-1000 (TMS9918A) video modes are ported from **SMS Plus GX** by **Charles MacDonald** and **Eke-Eke**, as included in [retro-go](https://github.com/ducalex/retro-go).
 - Detection of the Taiwanese SG-1000 RAM expansion is based on [PicoDrive](https://github.com/notaz/picodrive).
-- The Z80 CPU core is **Juergen Buchmueller**'s portable Z80 emulator.
+- The Z80 CPU core is **Juergen Buchmueller**'s portable Z80 emulator. It has its own terms, which do not allow commercial use without the permission of its author. They are stated in [smsplus/z80.c](smsplus/z80.c).
 - [emu2413](https://github.com/digital-sound-antiques/emu2413) by **Mitsutaka Okazaki** — YM2413 (OPLL) FM sound for the Japanese Master System games that use it.
 
 **Video and sound output**
