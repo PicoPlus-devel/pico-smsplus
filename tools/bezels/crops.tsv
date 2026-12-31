@@ -1,0 +1,54 @@
+# The part of the box art to use, without its lettering: the system, the name of the picture in
+# libretro-thumbnails, and the left, top, right and bottom edge as a part of its width or height
+GG	Buster Fight (Japan)	0	0.28	1	0.84
+GG	Dunk Kids (Japan) (En)	0	0.42	1	0.86
+GG	Eternal Legend (Japan)	0.12	0.3	0.92	0.85
+GG	Excellent Dizzy Collection, The (Europe)	0.03	0.15	0.97	0.8
+GG	Faceball 2000 (Japan) (En)	0	0.25	1	0.8
+GG	GG Portrait - Pai Chan (Japan)	0.08	0.08	0.8	0.5
+GG	Griffin (Japan) (En)	0.02	0.2	0.95	0.8
+GG	Kinetic Connection (Japan) (En)	0.03	0.36	1	0.82
+GG	Madou Monogatari I - 3tsu no Madoukyuu (Japan)	0	0.32	1	0.8
+GG	Magical Puzzle Popils (World)	0	0.3	1	0.72
+GG	Ninku 2 - Tenkuuryuu-e no Michi (Japan)	0.2	0.32	1	0.85
+GG	Panzer Dragoon Mini (Japan) (En)	0.1	0.25	0.95	0.75
+GG	Pete Sampras Tennis (Europe)	0.17	0.27	0.62	0.76
+GG	Pop Breaker (Japan) (En)	0.08	0.3	0.92	0.85
+GG	Sassou Shounen Eiyuuden - Coca-Cola Kid (Japan)	0.05	0.4	0.8	0.86
+GG	Shanghai II (Japan) (En) (Rev A)	0.05	0.25	1	0.8
+GG	Shanghai II (Japan) (En)	0.05	0.25	1	0.8
+GG	Shikinjou (Japan) (En)	0.05	0.3	0.95	0.82
+GG	Soukoban (Japan) (En)	0.12	0.3	0.88	0.88
+GG	Tails' Skypatrol (Japan) (En)	0.28	0.4	0.95	0.8
+GG	Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan) (En)	0	0.3	1	0.84
+SG	007 James Bond (Japan) (Othello Multivision)	0.1	0.32	0.92	0.9
+SG	Champion Golf (Japan) (Rev 1)	0.03	0.2	0.97	0.86
+SG	Championship Lode Runner (Japan)	0.2	0.4	0.62	0.8
+SG	Championship Lode Runner (Japan, Australia) (Ja)	0.06	0.42	0.62	0.9
+SG	Dragon Wang (Japan) (Rev 1)	0.04	0.2	0.96	0.86
+SG	Flicky (Japan) (Rev 1)	0.05	0.2	0.95	0.86
+SG	Flicky (Japan, New Zealand) (Ja)	0.05	0.2	0.95	0.86
+SG	Home Mahjong (Japan) (Rev 1)	0.06	0.2	0.94	0.86
+SG	Lode Runner (Japan, Europe)	0.2	0.42	0.94	0.8
+SG	Lode Runner (Japan, Europe, Australia) (En)	0.2	0.44	0.84	0.82
+SG	Okamoto Ayako no Match Play Golf (Japan) (Othello Multivision)	0.12	0.4	0.92	0.88
+SG	San-nin Mahjong (Japan) (Othello Multivision)	0.05	0.36	0.95	0.88
+SG	Soukoban (Japan)	0.18	0.48	0.93	0.8
+SG	Soukoban (Japan, Australia) (Ja)	0.06	0.48	0.92	0.86
+SMS	Argos no Juujiken (Japan) (En)	0.05	0.4	0.95	0.88
+SMS	Ashura (Japan) (En)	0.05	0.3	1	0.85
+SMS	BMX Trial - Alex Kidd (Japan) (En)	0.05	0.3	0.95	0.85
+SMS	Comical Machine Gun Joe (Japan) (En)	0.3	0.3	0.7	0.58
+SMS	Doki Doki Penguin Land - Uchuu Daibouken (Japan) (En)	0.05	0.4	0.95	0.82
+SMS	Double Target - Cynthia no Nemuri (Japan) (En)	0.08	0.3	0.95	0.88
+SMS	Family Games (Japan) (En)	0.05	0.3	0.95	0.84
+SMS	Fushigi no Oshiro Pit Pot (Japan) (En)	0.3	0.33	0.7	0.6
+SMS	Galactic Protector (Japan) (En)	0.05	0.35	0.95	0.84
+SMS	Gokuaku Doumei Dump Matsumoto (Japan) (En)	0.05	0.3	0.95	0.88
+SMS	Mahjong Sengoku Jidai (Japan)	0.05	0.42	0.95	0.86
+SMS	Megumi Rescue (Japan) (En)	0.08	0.3	0.95	0.84
+SMS	Montezuma's Revenge Featuring Panama Joe (USA)	0.1	0.38	0.9	0.84
+SMS	Sapo Xule - S.O.S. Lagoa Poluida (Brazil, Portugal) (En)	0.24	0.3	0.97	0.85
+SMS	Satellite 7 (Japan) (En)	0.3	0.35	0.72	0.6
+SMS	Super Racing (Japan) (En)	0.05	0.36	1	0.88
+SMS	Turma da Monica em - O Resgate (Brazil)	0.1	0.3	0.95	0.84

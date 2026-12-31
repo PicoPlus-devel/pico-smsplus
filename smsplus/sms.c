@@ -13,8 +13,8 @@ void in_ram(sms_frame)(int skip_render) {
         system_reset();
     }
 
-    /* Debounce pause key */
-    if (input.system & INPUT_PAUSE) {
+    /* Debounce pause key. A Game Gear has no such key, and its games may have other code at the NMI address */
+    if ((input.system & INPUT_PAUSE) && !IS_GG) {
         if (!sms.paused) {
             sms.paused = 1;
 

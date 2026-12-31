@@ -75,6 +75,9 @@ add_executable(${projectname}
     EmuOverlay555.c
     state.cpp
 )
+if(NOT PICO_PLATFORM STREQUAL "rp2040")
+    target_sources(${projectname} PRIVATE splash_gfx.cpp) # the splash of the graphical menu
+endif()
 
 pico_set_program_name(${projectname} "${projectname}")
 pico_set_program_version(${projectname} "0.1")
@@ -90,12 +93,23 @@ pico_set_program_version(${projectname} "0.1")
 pico_enable_stdio_usb(${projectname} 0)
 
 # ---------------------------------------------------------------------------
+# PicoDVI on the RP2040: how many lines of the picture can be ready before the display needs them,
+# 640 bytes each. A frame takes less time than the display gives it, but some parts of it take
+# more: with the default of 5 lines After Burner lost 8 frames in 40 seconds, and it uses up to 45.
+# With an RP2350 the game is drawn in a framebuffer.
+# ---------------------------------------------------------------------------
+if(PICO_PLATFORM STREQUAL "rp2040")
+    target_compile_definitions(${projectname} PRIVATE DVI_N_LINE_BUFFERS=56)
+endif()
+
+# ---------------------------------------------------------------------------
 # What family_configure_target() used to do for us, inlined:
 #   * RP2040-E5 USB device enumeration fix
 #   * Silence harmless warnings from TinyUSB / pico-pio-usb sources
 # ---------------------------------------------------------------------------
 target_compile_definitions(${projectname} PRIVATE
     PICO_RP2040_USB_DEVICE_ENUMERATION_FIX=1
+    PICO_FLASH_SIZE_BYTES=16777216  # Real size determined at runtime.
 )
 
 target_compile_options(${projectname} PRIVATE
@@ -170,7 +184,14 @@ if (NOT PICO_PLATFORM STREQUAL "rp2040"
         HSTX_ZOOM_WITH_5_2=1
         HSTX_ZOOM_WITH_15_7=1
     )
+    # The bezel beside a magnified picture
+    target_sources(${projectname} PRIVATE SideBezelGG.c)
 endif()
+
+# HSTX: how full the HDMI sound queue may get, in packets of 4 samples; samples beyond that are
+# dropped. The default of 200 leaves a frame's 735 samples a reserve of 0.7 ms, this one 2.5 ms
+# (Frens::soundFrameSamples()). The queue has 256 entries either way: no memory.
+target_compile_definitions(${projectname} PRIVATE HSTX_AUDIO_DI_HIGH_WATERMARK=240)
 
 # ---------------------------------------------------------------------------
 # USB drive mode: the "USB drive mode" entry in the settings menu shows the SD
@@ -296,6 +317,7 @@ PRIVATE
 add_subdirectory(smsplus)
 add_subdirectory(pico_lib/dvi)
 add_subdirectory(pico_lib/util)
+set(FRENS_GFX_MENU 1) # the graphical menu, on the RP2350 (pico_shared/menu_gfx.h)
 add_subdirectory(pico_shared)
 add_subdirectory(tusb_xinput xinput_host)
 target_link_options(${projectname} PRIVATE -Xlinker --print-memory-usage --data-sections)

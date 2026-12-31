@@ -21,6 +21,29 @@ On the Adafruit Fruit Jam, the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) dis
 
 See the [releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page for the supported RP2040/RP2350 boards.
 
+## Screenshots
+
+Boards with an RP2350 have a [graphical menu](#graphical-menu-rp2350), boards with an RP2040 have a text menu.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/list_rp2040.png" width="400" alt="RP2040: the list of games as text, with Alex Kidd in Miracle World selected"> | <img src="assets/screenshots/list_rp2350.png" width="400" alt="RP2350: the list of games, with the box art and details of Alex Kidd in Miracle World beside it"> |
+| Game list | Game list with box art |
+| <img src="assets/screenshots/settings_rp2040.png" width="400" alt="RP2040: the settings menu during a game"> | <img src="assets/screenshots/settings_rp2350.png" width="400" alt="RP2350: the settings menu over a running game"> |
+| Settings during a game | Settings over the running game |
+| <img src="assets/screenshots/splash_rp2040.png" width="400" alt="RP2040: the splash screen with the credits"> | <img src="assets/screenshots/splash_rp2350.png" width="400" alt="RP2350: the splash screen, with a game playing on a television"> |
+| Splash screen | Splash screen |
+
+***
+
+## Getting started
+
+1. **Choose a configuration.** [Possible configurations](#possible-configurations) lists the supported boards, with the file name for each and a link to its setup instructions.
+2. **Flash the emulator.** Download the `.uf2` for your configuration from the [Releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page; the table at the end of that page gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears; on an RP2040 board, the drive is named `RPI-RP2`.
+3. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT and copy the games (`.sms`, `.gg`, `.sg`) to `/roms/SMS`. Subfolders are supported. The games are not part of this project, and holding the rights to them is the user's responsibility.
+4. **Add metadata (optional).** The metadata pack adds box art and information about the games; see [Using metadata](#using-metadata).
+5. **Play.** Insert the card, connect a controller and power on the board. In the menu, **UP** and **DOWN** choose a game, **A** starts it, **START** shows information about it, and **SELECT** opens the settings menu. During a game, **SELECT** + **START** opens the settings menu, which also has the entry to quit the game. Quit the game before switching off the board: saves are written to the SD card at that moment.
+
 ***
 
 ## Video
@@ -31,10 +54,10 @@ Click on image below to see a demo video.
 ***
 ## RP2040 notes
 
-**The emulator works very well on the Pico 2/RP2350. On the Pico/RP2040, some games may not run at full speed or at all. (like afterburner).**
+**The emulator works very well on the Pico 2/RP2350. On the Pico/RP2040, some games may not run at full speed or at all.**
 
 >[!WARNING] 
-> On Pico/RP2040, some games show red flashing between screens. This can be occasionally or severe depending on the game. If you are sensitive for this, or experience health issues while playing those games, please stop playing immediately.
+> On Pico/RP2040 with HDMI, the picture can turn black for a moment, for example when a game starts or when the settings menu is opened. Some games may show this more often. If you are sensitive for this, or experience health issues while playing those games, please stop playing immediately.
 
 ***
 
@@ -107,6 +130,38 @@ You need a FAT32 or exFAT formatted SD card to put your .sms, .gg and .sg roms o
 >[!NOTE]
 > For detailed instructions how to setup specific configurations, see the [Pico-InfonesPlus sister project](https://github.com/PicoPlus-devel/pico-infonesPlus).
 
+### Possible configurations
+
+The binaries are on the [Releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page.
+
+| Configuration | Binary | Setup |
+| --- | --- | --- |
+| Adafruit Fruit Jam | `picosmsPlus_AdafruitFruitJam_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-fruit-jam) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" | `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` | [Fruit Jam Touch Deck](#fruit-jam-touch-deck) |
+| Adafruit Metro RP2350 | `picosmsPlus_AdafruitMetroRP2350_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-metro-rp2350) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico 2 or Pimoroni Pico Plus 2 | `picosmsPlus_AdafruitDVISD_pico2_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico 2 W | `picosmsPlus_AdafruitDVISD_pico2_w_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico | `picosmsPlus_AdafruitDVISD_pico_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico W | `picosmsPlus_AdafruitDVISD_pico_w_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico 2, Pico 2 W or Pimoroni Pico Plus 2 | `picosmsPlus_PimoroniDVI_pico2_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico or Pico W | `picosmsPlus_PimoroniDVI_pico_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Adafruit Feather RP2040 with DVI Output Port and a microSD reader | `picosmsPlus_AdafruitFeatherDVI_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-feather-rp2040-with-dvi-hdmi-output-port-setup) |
+| Waveshare RP2350-PiZero | `picosmsPlus_WaveShareRP2350PiZero_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| PCB for the Waveshare RP2350-PiZero, designed by Liu Szuping | `picosmsPlus_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) |
+| Waveshare RP2040-PiZero | `picosmsPlus_WaveShareRP2040PiZero_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| Waveshare RP2350-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picosmsPlus_WaveShareRP2350ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2040-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picosmsPlus_WaveShareRP2040ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2350-USB-A on the [PicoNES Micro PCB](#picones-micro-pcb) | `picosmsPlus_WaveShare2350USBA_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-usb-a) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico 2 | `picosmsPlus_PicoPocket_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico | `picosmsPlus_PicoPocketRP2040_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 | `picosmsPlus_OlimexPicoPC_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#olimex-rp2040-pico-pc) |
+| Pico Computer 3 | `picosmsPlus_PicoComputer3_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) |
+| SpotPear HDMI with a Raspberry Pi Pico 2 or Pico 2 W | `picosmsPlus_SpotpearHDMI_pico2_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| SpotPear HDMI with a Raspberry Pi Pico | `picosmsPlus_SpotpearHDMI_pico_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| Murmulator M1 with a Raspberry Pi Pico 2 or Pico 2 W | `picosmsPlus_MurmulatorM1_pico2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M1 with a Raspberry Pi Pico | `picosmsPlus_MurmulatorM1_pico_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M2 | `picosmsPlus_MurmulatorM2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+
 *** 
 
 ## For Raspberry Pi Pico / Pico W / Pico 2
@@ -145,7 +200,7 @@ These boards already contain an RP2040 cpu, a separate Raspberry Pi Pico is not 
 
 The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
 
-- Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. An enlarged Game Gear game is shown without the border around it, and the frame rate is then shown in the top left corner of the game picture.
+- Games start at **Fit**, where HDMI boards start at Normal. **Game Gear size** and **Master System size** set the size as on HDMI, scaled to the smaller display: Game Gear **Normal** shows the game at its original size with the border around it, **3x** at 1.5 times its size and **Fit** at the full height of the display; Master System **Normal** shows it at its original size and **Fit** fills the whole display. **DEFAULT** in the settings menu selects Fit. A size once chosen is saved on the SD card and also applies when the card is used in an HDMI board. Beside an enlarged Game Gear game the display shows a narrow bezel: the artwork of the game's own bezel, or the front of a Game Gear. The frame rate is then shown in the top left corner of the game picture.
 - Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam.
 - The touch screen and the buttons of the Touch Deck are not used.
 - The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
@@ -318,7 +373,21 @@ Gamepad buttons:
 - Button1 : Back to parent folder.
 - Button3 : Open the [recently played list](#recently-played-games).
 - START: Show metadata and box art (when available). 
-- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanlines, framerate display, menu colors and other board specific settings. Settings can also be changed in-game by pressing some button combinations as explained below. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
+- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanlines, framerate display, the colors of the menu and other board specific settings. Settings can also be changed in-game by pressing some button combinations as explained below. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
+
+### Graphical menu (RP2350)
+
+![The graphical menu: list of games, game information, settings during a game and splash screen](assets/screenshots/menu.png)
+
+On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
+
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
+- The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Quit game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board asks for confirmation first.
+- The colors are selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. RP2040 boards have *Menu Font Color* and *Menu Font Back Color* instead.
+- The picture of the splash screen shows games playing on the television and the Game Gear: the title screens and a few seconds of the games, repeated for as long as the splash screen is shown.
+- A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. After that the title changes color. The menu then opens as a circle from the firework. On HDMI and DVI the tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 
 ## Recently played games
 
@@ -361,18 +430,25 @@ The settings menu is opened with SELECT from the main menu, or with SELECT + STA
 | Framerate Overlay | Show the frames per second on screen. |
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Only on boards with such an output, for example the Pimoroni Pico DV Demo Base, the Fruit Jam and the Murmulator. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
-| Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. |
+| Border | What is shown around the game: the bezel of the game from the [metadata pack](#using-metadata) (Game-Specific), a drawing of the Game Gear (Game Gear Console, for Game Gear games only) or nothing (Off). RP2350 boards only. |
+| Theme | Colors of the [graphical menu](#graphical-menu-rp2350): Dark, Light or NES grey. RP2350 boards only. |
+| Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 boards only, not available in-game. |
+| Startup tune | Play a short tune with the splash screen. On by default. RP2350 boards only. |
+| Button clicks | A short click when a button is pressed in the menu. Off by default. RP2350 boards only. |
+| Menu Font Color / Menu Font Back Color | Menu colors (0-63). The color palette is shown while one of these two entries is selected. RP2040 boards only. |
 | Overscan fix in menu | For TVs that cut off the edges of the picture. **Off** (default), **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed. It applies to the menus only, not to the game picture. |
 | Fruit Jam VU Meter | Fruit Jam only. |
 | Volume | Volume of the speaker or audio jack (-63 to +23 dB); START + LEFT/RIGHT changes it during a game. A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
 | Button Layout | The buttons a game uses as the Master System's button 1 and 2. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
 | YM2413 FM | FM sound for the Japanese Master System games that use it. Off by default. HSTX boards only. Changing it reboots the board to switch the processor clock, also when changed in-game, so change it from the main menu. See [YM2413 FM sound](#ym2413-fm-sound). |
+| System info | Show the version, the board the program was built for (its name and `HW_CONFIG` number), a QR code that links to this repository, and the available space and size of the SD card, the flash memory, the internal SRAM and, when it is fitted, PSRAM. The available flash memory is the room for a game, whether or not a game is stored there. RP2350 boards only. |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
 | USB drive mode | Show the SD card on a computer as a USB drive, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode). Menu only, not available in-game. |
+| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present when running under pico-bootLoader, where **Return to boot loader** does the same. |
 
 > [!NOTE]
-> Changes are only applied when you select **SAVE**. **CANCEL** or Button1 discards them, **DEFAULT** restores the default values. Press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row.
+> In the graphical menu of RP2350 boards, changes are saved when the settings are closed, see [Graphical menu](#graphical-menu-rp2350). In the text menu of RP2040 boards, changes are only applied when you select **SAVE**. **CANCEL** or Button1 discards them, **DEFAULT** restores the default values. Press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row.
 
 ## USB drive mode
 
@@ -409,13 +485,12 @@ Gamepad buttons:
 - START + Button2 : Toggle framerate display
 - START + DOWN : (quick) Save state. (slot 5)
 - START + UP : (quick) Load state. (slot 5)
-- **Boards with HSTX video and the Fruit Jam Touch Deck only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu. On the Touch Deck the sizes are scaled to its smaller display, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+- **Boards with HSTX video, the Fruit Jam Touch Deck and the PicoPocket with a Pico 2 only**: SELECT + Button1/SELECT + Button2: Cycle the picture size of the running game. Game Gear: Normal, 3x and Fit (fills the height of the screen). At 3x and Fit a narrow bezel is shown beside the game: the artwork of the game's own bezel, or the front of a Game Gear. Master System and SG-1000: Normal and Fit (fills the whole screen; a game in the 224-line mode, such as Micro Machines, fills the height). The sizes can also be set under Game Gear size and Master System size in the settings menu. On the Touch Deck the sizes are scaled to its smaller display, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **Pimoroni Pico DV Demo Base and Murmulator M1 only**: SELECT + LEFT: Switch audio output to the speakers connected to the line-out jack. The speaker setting will be remembered when the emulator is restarted.
 - **Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket**: START + LEFT/RIGHT: Adjust the volume of the speaker or audio jack.
 - **Fruit Jam Only** 
   - Plugging in headphones mutes the built-in speaker; unplugging them turns it back on.
   - pushbutton 2 (on board) or SELECT + RIGHT: Toggles the VU meter on or off. (NeoPixel LEDs light up in sync with the music rhythm)
-- **RP2350 with PSRAM only**: Record about 30 seconds of audio by pressing START to pause the game and then START + BUTTON1. Audio is recorded to **/soundrecorder.wav** on the SD-card.
 - **Genesis Mini Controller**: When using a Genesis Mini 3 button controller, press C for SELECT. On the 8-button Genesis controllers, MODE acts as SELECT.
 - **USB-keyboard**: When using an USB-Keyboard
   - Cursor keys: up, down, left, right
@@ -454,22 +529,32 @@ You can easily convert MP3 files to WAV using [Audacity](https://www.audacitytea
 
 ## Using metadata.
 
-<img alt="Screenshot 2025-10-19 14-57-45" src="https://github.com/user-attachments/assets/da91016f-093b-4b96-8d8e-5a0f37cf2506" />
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/info_rp2040.png" width="400" alt="RP2040: box art, details and the start of the description of Alex Kidd in Miracle World"> | <img src="assets/screenshots/info_rp2350.png" width="400" alt="RP2350: box art, details and the description of Alex Kidd in Miracle World"> |
+| Information screen | Information screen with a description that scrolls |
 
 Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) It contains box art, game info and themed borders/bezels for many Master System, Game Gear and SG-1000 games. The metadata is used in the menu to show box art and game info when a rom is selected.  When the screensaver is started, random box art is shown. Extra on RP2350 boards: When in-game, themed borders/bezels are shown around the game screen.
 
 - Download pack [here](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip).  
-  - Extract the zip contents to the **root of the SD card**.  
+  - Extract the zip contents to the **root of the SD card**. Use a card reader for this: the pack consists of thousands of small files, and copying them in [USB drive mode](#usb-drive-mode) takes a very long time.  
   - In the menu:  
     - Highlight a game and press **START** → show cover art and metadata.  
-    - Press **SELECT** → show full game description.  
+    - The full description: on RP2350 boards UP/DOWN scrolls it by a line and LEFT/RIGHT by a page, on RP2040 boards **SELECT** shows it.
     - Press **Button1** → return to menu.  
     - Press **START** or **Button2** → start the game.
-  - **RP2350-only**: In-game: A themed bezel is shown:
+  - On RP2350 boards the menu keeps the checksums of the games it has read in `/Metadata/SMS/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
+  - **RP2350-only**: In-game: A themed bezel is shown. **Border** in the settings menu selects the bezel of the game (*Game-Specific*), for Game Gear games a drawing of the Game Gear (*Game Gear Console*), or no bezel (*Off*). With *Game-Specific*, a Game Gear game without its own bezel shows the console.
 
-| Master System | Game Gear | 
-| ------------- | --------  |
-| <img width="320" alt="Screenshot 2025-10-19 14-57-33" src="https://github.com/user-attachments/assets/19db1e45-0cda-442f-ac1a-3b54b7ccfa84" /> | <img width="320" alt="Screenshot 2025-10-21 17-04-42" src="https://github.com/user-attachments/assets/8f9bed95-fea8-4ce8-aa1c-edcbeacb1945" /> |
+| Master System | SG-1000 |
+| ------------- | ------- |
+| <img src="assets/screenshots/bezel_sms.png" width="320" alt="Sonic The Hedgehog 2 for the Master System with its bezel"> | <img src="assets/screenshots/bezel_sg.png" width="320" alt="Bomb Jack for the SG-1000 with its bezel"> |
+
+| Game Gear, Themed | Game Gear, Console |
+| ----------------- | ------------------ |
+| <img src="assets/screenshots/bezel_gg.png" width="320" alt="Aladdin for the Game Gear with its bezel"> | <img src="assets/screenshots/bezel_console.png" width="320" alt="Aladdin in a drawing of the Game Gear"> |
+
+The bezels of the pack are made by `tools/mkbezels.py`, from the sources listed under [Credits](#credits). A description is at the top of that file.
 
 
 ***
@@ -495,7 +580,7 @@ This emulator is other people's work brought together on a Pico.
 - [SMS Plus](https://segaretro.org/SMS_Plus) by **Charles MacDonald** — the Sega Master System and Game Gear emulator core this project is built on.
 - The SG-1000 (TMS9918A) video modes are ported from **SMS Plus GX** by **Charles MacDonald** and **Eke-Eke**, as included in [retro-go](https://github.com/ducalex/retro-go).
 - Detection of the Taiwanese SG-1000 RAM expansion is based on [PicoDrive](https://github.com/notaz/picodrive).
-- The Z80 CPU core is **Juergen Buchmueller**'s portable Z80 emulator.
+- The Z80 CPU core is **Juergen Buchmueller**'s portable Z80 emulator. It has its own terms, which do not allow commercial use without the permission of its author. They are stated in [smsplus/z80.c](smsplus/z80.c).
 - [emu2413](https://github.com/digital-sound-antiques/emu2413) by **Mitsutaka Okazaki** — YM2413 (OPLL) FM sound for the Japanese Master System games that use it.
 
 **Video and sound output**
@@ -518,7 +603,9 @@ This emulator is other people's work brought together on a Pico.
 
 - The **PicoNES PCB** was designed by **John Edgar Park** ([@johnedgarpark](https://twitter.com/johnedgarpark)).
 - The **PicoNES Mini** and **PicoNES Micro** PCBs, and the 3D-printed cases for all of them, were designed by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)).
-- The [metadata pack](#using-metadata) — the box art, game info and themed borders/bezels on the SD card — was put together by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)).
+- The [metadata pack](#using-metadata) — the box art, game info and themed borders/bezels on the SD card — was put together by **Gavin Knight** ([DynaMight1124](https://github.com/DynaMight1124)). The bezels were renewed for v0.37. Those for the Master System and Game Gear still use the artwork of Gavin's bezels where a game had one.
+- The bezel beside an enlarged Game Gear picture (`assets/SideBezelGG.png`) comes from the [borders for Retro-Go](https://github.com/DynaMight1124/retro-go-covers/releases/tag/borders), put together by **Gavin Knight** from the bezels of [drkhrse](https://github.com/drkhrse/drkhrse_miyoo_bezels) and [mugwomp93](https://github.com/mugwomp93/muOS_Customization).
+- The logos on the bezels, and the box art used for the other bezels, come from [libretro-thumbnails](https://github.com/libretro-thumbnails). The names and checksums of the games come from [No-Intro](https://no-intro.org/) by way of [libretro-database](https://github.com/libretro/libretro-database), and [IGDB](https://www.igdb.com/) was used to find the different versions of a game.
 - **Murmulator M1 and M2** support was contributed by [@javavi](https://github.com/javavi).
 - **Olimex RP2040-PICO-PC** support, including sound through its audio jack, was contributed by [DnCraptor](https://github.com/DnCraptor).
 - **Pico Computer 3** support was contributed by [@javavi](https://github.com/javavi).
@@ -529,7 +616,7 @@ This emulator is other people's work brought together on a Pico.
 
 - **pico-smsplus** — the port to the Pico, the menu, the settings screen and the board support — is by **Frank Hoedemakers** ([@fhoedemakers](https://github.com/fhoedemakers)).
 - The menu, settings, controller handling and board configurations are shared with [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus) and the other emulators in the family through [pico_shared](https://github.com/PicoPlus-devel/pico_shared).
-- Part of the code and documentation was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
+- Part of the code and documentation, including the graphical menu with the picture and the tune of its splash screen, the drawing of the Game Gear around the picture, and the tool that makes the bezels of the metadata pack, was written with the assistance of **[Claude Code](https://claude.com/claude-code)**, Anthropic's agentic coding tool.
 
 ***
 
