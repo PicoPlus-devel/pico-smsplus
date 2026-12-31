@@ -21,6 +21,29 @@ On the Adafruit Fruit Jam, the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) dis
 
 See the [releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page for the supported RP2040/RP2350 boards.
 
+## Screenshots
+
+Boards with an RP2350 have a [graphical menu](#graphical-menu-rp2350), boards with an RP2040 have a text menu.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/list_rp2040.png" width="400" alt="RP2040: the list of games as text, with Alex Kidd in Miracle World selected"> | <img src="assets/screenshots/list_rp2350.png" width="400" alt="RP2350: the list of games, with the box art and details of Alex Kidd in Miracle World beside it"> |
+| Game list | Game list with box art |
+| <img src="assets/screenshots/settings_rp2040.png" width="400" alt="RP2040: the settings menu during a game"> | <img src="assets/screenshots/settings_rp2350.png" width="400" alt="RP2350: the settings menu over a running game"> |
+| Settings during a game | Settings over the running game |
+| <img src="assets/screenshots/splash_rp2040.png" width="400" alt="RP2040: the splash screen with the credits"> | <img src="assets/screenshots/splash_rp2350.png" width="400" alt="RP2350: the splash screen, with a game playing on a television"> |
+| Splash screen | Splash screen |
+
+***
+
+## Getting started
+
+1. **Choose a configuration.** [Possible configurations](#possible-configurations) lists the supported boards, with the file name for each and a link to its setup instructions.
+2. **Flash the emulator.** Download the `.uf2` for your configuration from the [Releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page; the table at the end of that page gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears; on an RP2040 board, the drive is named `RPI-RP2`.
+3. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT and copy the games (`.sms`, `.gg`, `.sg`) to `/roms/SMS`. Subfolders are supported. The games are not part of this project, and holding the rights to them is the user's responsibility.
+4. **Add metadata (optional).** The metadata pack adds box art and information about the games; see [Using metadata](#using-metadata).
+5. **Play.** Insert the card, connect a controller and power on the board. In the menu, **UP** and **DOWN** choose a game, **A** starts it, **START** shows information about it, and **SELECT** opens the settings menu. During a game, **SELECT** + **START** opens the settings menu, which also has the entry to quit the game. Quit the game before switching off the board: saves are written to the SD card at that moment.
+
 ***
 
 ## Video
@@ -106,6 +129,38 @@ You need a FAT32 or exFAT formatted SD card to put your .sms, .gg and .sg roms o
 
 >[!NOTE]
 > For detailed instructions how to setup specific configurations, see the [Pico-InfonesPlus sister project](https://github.com/PicoPlus-devel/pico-infonesPlus).
+
+### Possible configurations
+
+The binaries are on the [Releases](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest) page.
+
+| Configuration | Binary | Setup |
+| --- | --- | --- |
+| Adafruit Fruit Jam | `picosmsPlus_AdafruitFruitJam_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-fruit-jam) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" | `picosmsPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` | [Fruit Jam Touch Deck](#fruit-jam-touch-deck) |
+| Adafruit Metro RP2350 | `picosmsPlus_AdafruitMetroRP2350_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-metro-rp2350) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico 2 or Pimoroni Pico Plus 2 | `picosmsPlus_AdafruitDVISD_pico2_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico 2 W | `picosmsPlus_AdafruitDVISD_pico2_w_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico | `picosmsPlus_AdafruitDVISD_pico_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico W | `picosmsPlus_AdafruitDVISD_pico_w_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico 2, Pico 2 W or Pimoroni Pico Plus 2 | `picosmsPlus_PimoroniDVI_pico2_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico or Pico W | `picosmsPlus_PimoroniDVI_pico_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Adafruit Feather RP2040 with DVI Output Port and a microSD reader | `picosmsPlus_AdafruitFeatherDVI_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-feather-rp2040-with-dvi-hdmi-output-port-setup) |
+| Waveshare RP2350-PiZero | `picosmsPlus_WaveShareRP2350PiZero_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| PCB for the Waveshare RP2350-PiZero, designed by Liu Szuping | `picosmsPlus_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) |
+| Waveshare RP2040-PiZero | `picosmsPlus_WaveShareRP2040PiZero_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| Waveshare RP2350-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picosmsPlus_WaveShareRP2350ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2040-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picosmsPlus_WaveShareRP2040ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2350-USB-A on the [PicoNES Micro PCB](#picones-micro-pcb) | `picosmsPlus_WaveShare2350USBA_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-usb-a) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico 2 | `picosmsPlus_PicoPocket_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico | `picosmsPlus_PicoPocketRP2040_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 | `picosmsPlus_OlimexPicoPC_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#olimex-rp2040-pico-pc) |
+| Pico Computer 3 | `picosmsPlus_PicoComputer3_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) |
+| SpotPear HDMI with a Raspberry Pi Pico 2 or Pico 2 W | `picosmsPlus_SpotpearHDMI_pico2_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| SpotPear HDMI with a Raspberry Pi Pico | `picosmsPlus_SpotpearHDMI_pico_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| Murmulator M1 with a Raspberry Pi Pico 2 or Pico 2 W | `picosmsPlus_MurmulatorM1_pico2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M1 with a Raspberry Pi Pico | `picosmsPlus_MurmulatorM1_pico_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M2 | `picosmsPlus_MurmulatorM2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
 
 *** 
 
@@ -474,7 +529,10 @@ You can easily convert MP3 files to WAV using [Audacity](https://www.audacitytea
 
 ## Using metadata.
 
-<img alt="Screenshot 2025-10-19 14-57-45" src="https://github.com/user-attachments/assets/da91016f-093b-4b96-8d8e-5a0f37cf2506" />
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/info_rp2040.png" width="400" alt="RP2040: box art, details and the start of the description of Alex Kidd in Miracle World"> | <img src="assets/screenshots/info_rp2350.png" width="400" alt="RP2350: box art, details and the description of Alex Kidd in Miracle World"> |
+| Information screen | Information screen with a description that scrolls |
 
 Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-smsplus/releases/latest/download/SMSPlusMetadata.zip) It contains box art, game info and themed borders/bezels for many Master System, Game Gear and SG-1000 games. The metadata is used in the menu to show box art and game info when a rom is selected.  When the screensaver is started, random box art is shown. Extra on RP2350 boards: When in-game, themed borders/bezels are shown around the game screen.
 
